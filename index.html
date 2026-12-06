@@ -1,5 +1,5 @@
 <!--
-SANSKRIT-MORPHOLOGIETRAINER 3.17.2
+SANSKRIT-MORPHOLOGIETRAINER 3.20.2
 Konzeption: Thomas Kintaert (Institut für Südasien-, Tibet- und Buddhismuskunde [ISTB], Universität Wien)
 Erstellungszeitraum: Jänner – Dezember 2026
 
@@ -938,6 +938,8 @@ video {
   margin-right: auto;
 } .-mb-5 {
   margin-bottom: -1.25rem;
+} .-mt-0\.5 {
+  margin-top: -0.125rem;
 } .mb-0 {
   margin-bottom: 0px;
 } .mb-1 {
@@ -958,6 +960,8 @@ video {
   margin-bottom: 2rem;
 } .ml-0 {
   margin-left: 0px;
+} .ml-0\.5 {
+  margin-left: 0.125rem;
 } .ml-1 {
   margin-left: 0.25rem;
 } .ml-2 {
@@ -5769,6 +5773,9 @@ video {
   border-color: rgb(20 184 166 / 0.2);
 } .hover\:border-teal-500\/50:hover {
   border-color: rgb(20 184 166 / 0.5);
+} .hover\:bg-amber-500:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(245 158 11 / var(--tw-bg-opacity, 1));
 } .hover\:bg-lime-500:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(132 204 22 / var(--tw-bg-opacity, 1));
@@ -5864,8 +5871,12 @@ video {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 } .disabled\:pointer-events-none:disabled {
   pointer-events: none;
+} .disabled\:cursor-default:disabled {
+  cursor: default;
 } .disabled\:opacity-0:disabled {
   opacity: 0;
+} .disabled\:opacity-30:disabled {
+  opacity: 0.3;
 } .disabled\:opacity-40:disabled {
   opacity: 0.4;
 } .group:hover .group-hover\:scale-110 {
@@ -5933,6 +5944,8 @@ video {
   background-color: rgb(217 119 6 / var(--tw-bg-opacity, 1));
 } .dark\:bg-amber-900\/30:is(.dark *) {
   background-color: rgb(120 53 15 / 0.3);
+} .dark\:bg-amber-900\/40:is(.dark *) {
+  background-color: rgb(120 53 15 / 0.4);
 } .dark\:bg-amber-950\/10:is(.dark *) {
   background-color: rgb(69 26 3 / 0.1);
 } .dark\:bg-amber-950\/20:is(.dark *) {
@@ -16854,6 +16867,10 @@ function morphScript(raw, target) {
 // Anzeige in der gewählten Schrift
 // Auch in Devanāgarī eingegebene Formen erscheinen bei IAST-Anzeige in IAST.
 function dv(raw) { return morphScript(raw, MORPH_SCRIPT === 'deva' ? 'deva' : 'iast'); }
+// Enthält der Text Devanāgarī? (Editor: dann keine Devanāgarī-Vorschau darunter, weil sie nur eine Wiederholung wäre)
+// Leere Ebenen im Klassifikationspfad ignorieren (sonst entstehen Ordner ohne Namen)
+function cleanCats(cats) { const c = (cats || []).filter(x => (x || '').trim() !== ''); return c.length ? c : (cats || []).slice(0, 1); }
+function hasDeva(raw) { return /[\u0900-\u097F]/.test(raw || ''); }
 // Stamm ohne HTML-Zusatz ("T Zusatz"), in der gewählten Schrift
 function dvStem(stem) {
   var s = stem || '';
@@ -16862,6 +16879,10 @@ function dvStem(stem) {
 }
 // Vergleichsform: immer IAST, klein, ohne Randleerzeichen (für Prüfungen und Suche)
 function cmpN(raw) { return morphScript(raw || '', 'iast').trim().toLowerCase(); }
+// Vorangestelltes „he“ (bzw. हे) vor Vokativformen: bleibt in Editor, Ansicht und PDF stehen,
+// wird in den Übungen aber nicht angezeigt und beim Vergleich ignoriert (Eingabe mit oder ohne „he“ gilt)
+function noHe(raw) { return (raw || '').split('/').map(v => v.replace(/^\s*(he|हे)\s+/i, '')).join('/'); }
+function cmpF(raw) { return cmpN(noHe(raw)); }
     </script>
     <!-- END REMOVABLE: Devanāgarī-Modul -->
 
@@ -17153,6 +17174,41 @@ const Eye = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.cr
   cy: "12",
   r: "3"
 }));
+// Symbol für die Ansicht (Flexionstabellen); das Auge bleibt der Sichtbarkeit vorbehalten
+const TableIcon = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.createElement("rect", {
+  x: "3",
+  y: "3",
+  width: "18",
+  height: "18",
+  rx: "2"
+}), /*#__PURE__*/React.createElement("line", {
+  x1: "3",
+  y1: "9",
+  x2: "21",
+  y2: "9"
+}), /*#__PURE__*/React.createElement("line", {
+  x1: "3",
+  y1: "15",
+  x2: "21",
+  y2: "15"
+}), /*#__PURE__*/React.createElement("line", {
+  x1: "9",
+  y1: "3",
+  x2: "9",
+  y2: "21"
+}));
+const EyeOff = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.createElement("path", {
+  d: "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M14.12 14.12a3 3 0 1 1-4.24-4.24"
+}), /*#__PURE__*/React.createElement("line", {
+  x1: "1",
+  y1: "1",
+  x2: "23",
+  y2: "23"
+}));
 const FileText = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.createElement("path", {
   d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
 }), /*#__PURE__*/React.createElement("polyline", {
@@ -17310,8 +17366,8 @@ const shuffleArray = a => {
 const sL = (x, lang) => x && TRANSLATIONS[lang || 'de'] && TRANSLATIONS[lang || 'de'].labels && TRANSLATIONS[lang || 'de'].labels[String(x).toUpperCase().trim()] || x;
 // Anleitung (DE/EN) als HTML-Abschnitte; Sanskrit kursiv, Beschriftungen der App in Anführungszeichen
 const GUIDE_SECTIONS = {
-  "de": [["1. Überblick", "<p>Der Trainer enthält keine fertigen Paradigmen: Sie erfassen sie selbst oder importieren sie (Abschnitt 5). Gliederung, Benennung der Ebenen und Beschriftung der Tabellen bestimmen Sie selbst, passend zu Ihrer Grammatik und Ihrem Unterricht. Wählbar sind außerdem die Stellung des Vokativs und die Reihenfolge der Personen. Das Eintippen der Paradigmen ist zugleich eine erste Lernübung.</p><h4>Fünf Schaltflächen am oberen Rand</h4><p>Oben befinden sich fünf runde Schaltflächen: Sprache (DE/EN), Schrift (IAST/देव), Informationen (i), Vollbild sowie Hell-/Dunkelmodus. Auf der Startseite sind sie immer sichtbar. Innerhalb der App erscheinen sie, wenn Sie die Maus an den oberen Bildrand bewegen (am Touchscreen: durch Antippen). Gleichzeitig erscheint oben links ein Pfeil nach links, der zur Startseite zurückführt.</p><ul><li><b>DE/EN:</b> schaltet die Sprache der Oberfläche zwischen Deutsch und Englisch um.</li><li><b>IAST/देव:</b> öffnet das Schriftmenü. Dort wählen Sie, ob die Formen in IAST oder in Devanāgarī angezeigt werden. Die gespeicherten Daten bleiben dabei unverändert, und in den Übungen können Sie in beiden Schriften antworten. Optional geben Sie eine eigene Schrift für alle Texte in lateinischer Schrift an (Oberfläche und IAST). Für Devanāgarī stehen neun Schriften zur Wahl, ebenfalls ist eine eigene möglich. Ein Textbeispiel zeigt die gewählte Schrift sofort an.</li><li><b>Informationen (i):</b> Projektinformationen (Version, Konzeption, Erstellungszeitraum), technische Umsetzung, Schriftarten, Nutzung und Kompatibilität, Lizenz sowie diese Anleitung.</li></ul><p>Ein Klick auf die Kachel der Startseite öffnet die Bibliothek mit den Reitern „Deklination“ und „Konjugation“.</p>"], ["2. Die Bibliothek (Hauptseite)", "<ul><li><b>„+ Neu“</b> legt ein neues Paradigma an (Abschnitt 3).</li><li><b>Gliederung:</b> Die Paradigmen sind nach selbst gewählten Ebenen geordnet, z. B. in der Deklination „Konsonantische Deklination → Mehrstämmige Deklination → <i>at</i>-Deklination“ und in der Konjugation „Primäre Konjugation → Präsenssystem → Präsens Indikativ → 2. Präsensklasse“. Ein Klick auf einen Ebenentitel klappt die Ebene auf oder zu, „Einklappen“ bzw. „Ausklappen“ wirkt auf alle Ebenen. Beim ersten Start ist alles eingeklappt, danach bleibt der zuletzt gewählte Zustand erhalten.</li><li><b>Suche:</b> Das Suchfeld durchsucht Titel und Nominalstamm bzw. Verb sowie die Gliederungsebenen. Über das Zahnradsymbol im Feld wählen Sie, was durchsucht wird, optional auch die Anmerkungen und die Formen selbst. Die Diakritika werden dabei nicht beachtet (<i>bhu</i> findet <i>bhū</i>). Mit „Form bestimmen“ zeigt die Suche zu einer eingegebenen Form, wo sie in einem Paradigma genau so vorkommt, z. B. <i>phale</i> → „Vok. Sg., Nom./Akk./Vok. Du. von <i>phala-</i>, n.“ Standardmäßig sind Titel, Nominalstamm bzw. Verb und Gliederungsebenen angehakt.</li><li><b>Anzeigefilter:</b> In der Deklination filtern Sie nach Genus (m., f., n., oder — für Nomina ohne Genus, nämlich Personalpronomina der 1. und 2. Person und Kardinalzahlen von 5 bis 18). In der Konjugation filtern Sie nach Diathese (P., Ā., U.). Dabei sind P. (<i>parasmaipada</i>) und Ā. (<i>ātmanepada</i>) standardmäßig sichtbar, U. (<i>ubhayapada</i>) zeigt nur Verben, die in beiden Diathesen flektieren. Die Filter lassen sich kombinieren.</li><li><b>Karten:</b> Beim Darüberfahren (am Touchscreen: Antippen) erscheinen „Üben“, Ansicht (Auge, zeigt nur dieses Paradigma, immer einspaltig), Bearbeiten (Stift), Kopieren und Löschen (Papierkorb, mit Rückfrage). Die Kopie heißt „… (Kopie)“ und steht direkt hinter dem Original.</li><li><b>Sortiermodus:</b> Das Symbol mit den zwei senkrechten Pfeilen (links in der Werkzeugleiste) öffnet die Ansicht „Hierarchische Reihung“. Dort verschieben Sie Ebenen und Paradigmen mit Pfeilsymbolen nach oben oder unten. „Fertig“ speichert die Reihenfolge.</li><li><b>Schrift:</b> A− und A+ verkleinern bzw. vergrößern die Sanskrit-Texte und Kartentitel, nicht aber die Bedienelemente. Das T-Symbol wechselt für IAST zwischen Serifen- und serifenloser Schrift.</li><li><b>Auswahl:</b> Über die Kästchen an den Karten (oder „Alles auswählen“) erscheinen „Ansicht“ (Abschnitt 5), „Üben“ (Abschnitt 6) und „PDF“ (Abschnitt 5). Bei ausgewählten Paradigmen wird aus „+ Neu“ die Schaltfläche „… löschen“. Nach einer Rückfrage lässt sich das Löschen noch rückgängig machen. Außerdem hebt sich der Export-Pfeil hervor (Abschnitt 5). Die Auswahl bleibt beim Wechsel zwischen „Deklination“ und „Konjugation“ erhalten. Die Zahl an jedem Reiter zeigt, wie viele Paradigmen dort ausgewählt sind. So lassen sich beide Bereiche gemeinsam üben (Abschnitt 6). „Ansicht“, „PDF“, Export und Löschen betreffen ebenfalls die gesamte Auswahl.</li><li><b>Tooltips:</b> Die Symbole und Schaltflächen zeigen beim Darüberfahren eine kurze Erklärung, am Touchscreen bei längerem Drücken.</li></ul>"], ["3. Deklination: Paradigma anlegen", "<ul><li><b>Klassifikation:</b> bis zu 8 Ebenen, das türkisfarbene „+“ fügt eine hinzu, „×“ entfernt sie.</li></ul><h4>Kopfdaten</h4><ul><li><b>Name/Titel</b> (Überschrift der Karte) und <b>Nominalstamm</b> (z. B. <i>deva-</i>).</li><li><b>Zusatz</b> (T-Symbol): ergänzende Angabe zum Nominalstamm, z. B. eine Übersetzung. Sie wird als HTML-Code ins Feld des Nominalstamms geschrieben und lässt sich dort ändern, etwa um sie kursiv oder farbig zu setzen.</li><li><b>Genus:</b> M., F., N. oder — (für Nomina ohne Genus: Personalpronomina der 1. und 2. Person, Kardinalzahlen von 5 bis 18).</li><li><b>Kartenfarbe</b> (optional): 5 helle Hintergrundfarben.</li><li><b>Anmerkungen</b> (optional): Merkhilfen, Unregelmäßigkeiten u. Ä., sichtbar in der Ansicht und optional im PDF.</li></ul><h4>Tabelle</h4><ul><li><b>Vokativ:</b> Über das Zahnradsymbol neben dem Zeilenkopf „Vokativ“ legen Sie ihn nach dem Nominativ oder ans Ende nach dem Lokativ. Die Wahl gilt für den Editor, die Ansicht, das PDF und die Suche mit „Form bestimmen“. In den Übungen gilt sie für die Auswahl der Kasus vor dem Start, für die Rückseite der Flashcards, wo alle Stellen einer Form aufgeführt werden (z. B. <i>phale</i>: „Lok. Sg.“ und „Nom., Vok., Akk. Du.“), sowie für Verortung und Vollständige Flexion. Im Quiz wird jeweils nur eine Stelle abgefragt, dort spielt die Reihenfolge keine Rolle. Bei Wörtern ohne Vokativ (z. B. Personalpronomina der 1. und 2. Person) blenden Sie ihn dort aus. Eine Schaltfläche unter der Tabelle blendet ihn wieder ein.</li><li><b>Beschriftungen:</b> Zeilen- und Spaltenköpfe sind umbenennbar, auch in anderen Sprachen oder Schriften, z. B. <i>prathamā vibhaktiḥ</i> statt „Nominativ“ oder <i>ekavacanam</i> statt „Singular“. Devanāgarī wird automatisch etwas größer dargestellt.</li><li><b>Alternativformen:</b> Mehrere gültige Formen trennen Sie mit / (mit oder ohne Leerzeichen), z. B. <i>śucyai/śucaye</i>.</li><li><b>Devanāgarī-Vorschau:</b> Ist im Schriftmenü Devanāgarī gewählt, zeigt der Editor unter jedem Feld und unter dem Nominalstamm eine Vorschau in Devanāgarī. So tippen Sie in IAST und sehen sofort die Devanāgarī-Form.</li></ul><h4>IAST eingeben (drei Möglichkeiten)</h4><ul><li>Eigene Tastaturbelegung oder Software, z. B. <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a> für Windows.</li><li><b>Zeichenpalette:</b> Die Schaltfläche „ā“ öffnet eine verschiebbare Palette. Ihre letzte Position wird gespeichert.</li><li><b>Schichtschreibweise:</b> Ein Zeichen wird aus seinen Teilen von oben nach unten getippt: ā = -a, ṭ = t., ṝ = -r., ś = 's, ṅ = .n, ñ = ~n usw. Die Schreibweise ist aus dem „Sanskrit Writer“ des Sanskrit Research Institute, Auroville übernommen (<a href=\"https://sri.auroville.org/projects/sanskrit-writer/\" target=\"_blank\" rel=\"noopener\">sri.auroville.org/projects/sanskrit-writer</a>).</li></ul><p>Formen lassen sich auch in Devanāgarī (Unicode) eingeben, z. B. mit dem Live-Modus von <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a>. Auch sie erscheinen in der Schrift, die oben unter IAST/देव eingestellt ist: Was Sie in Devanāgarī tippen, lässt sich also auch in IAST anzeigen.</p><h4>Eingabehilfe</h4><p>Das Kästchen „Eingabehilfe“ in der Werkzeugzeile des Editors (rechts neben „ā“) ist standardmäßig aktiv und lässt sich dort ausschalten. Gibt man eine Form ein, wird sie automatisch auch in die Felder mit gleicher Form übernommen (z. B. Instr./Dat./Abl. Du.; Näheres zeigt ein Klick bzw. Tippen auf „Eingabehilfe“). Steht vor dem Vokativ im Dual oder Plural die Anredepartikel <i>he</i>, wird nur das Wort ohne <i>he</i> in die anderen Felder übertragen.</p><h4>Suchen &amp; Ersetzen</h4><p>Diese Funktion ersetzt eine Buchstabenfolge in allen Formen des Paradigmas: <i>dev</i> → <i>īśvar</i> wandelt das Paradigma von <i>deva-</i> in das von <i>īśvara-</i> um. „Alle ersetzen“ führt es aus. Sie eignet sich auch, um in einem bestehenden Paradigma ein auslautendes <i>ḥ</i> durch <i>s</i> zu ersetzen (z. B. <i>devaḥ</i> → <i>devas</i>). Die Rückrichtung (<i>s</i> → <i>ḥ</i>) ersetzt jedes <i>s</i> und ist daher nur sinnvoll, wenn im Paradigma kein anderes <i>s</i> vorkommt.</p><h4>ṇ &amp; ṣ</h4><p>Ist das Kästchen „ṇ &amp; ṣ“ angehakt (Standard), prüft die App die Endungen auf die Retroflexion von <i>n</i> (→ <i>ṇ</i>) und <i>s</i> (→ <i>ṣ</i>) nach der <i>nati</i>- und der RUKI-Regel. Abweichungen erscheinen als „Sandhi-Hinweise“ über der Tabelle. Die betroffenen Felder sind gelb umrandet. Jeder Hinweis lässt sich übernehmen oder ignorieren; nichts wird automatisch geändert. Einige Ausnahmen (z. B. <i>puṃsu</i>) sind eingebaut.</p><h4>Sichern</h4><p>„Sichern“ (oben rechts) speichert das Paradigma. Beim Bearbeiten eines gespeicherten Paradigmas legt „Als neues Paradigma sichern“ eine Kopie an. Das Original bleibt unverändert.</p>"], ["4. Konjugation", "<p>Der Aufbau entspricht weitgehend der Deklination (Klassifikation, Kartenfarbe, Anmerkungen, Eingabe von IAST, Alternativformen, Devanāgarī-Vorschau, Suchen &amp; Ersetzen, ṇ &amp; ṣ; siehe Abschnitt 3). Eine Eingabehilfe gibt es nicht, alle Formen werden einzeln eingetragen. Im Editor sind zusätzlich diese Angaben auszufüllen:</p><ul><li>Tempus/Modus, ausgeschrieben und als Kürzel (das Kürzel erscheint in den Übungen),</li><li>Verb, z. B. Verbalwurzel und 3. Sg. Präs. Ind.,</li><li>Präsensklasse 1–10 (Gaṇa),</li><li>Diathese: P. (<i>parasmaipada</i>), Ā. (<i>ātmanepada</i>) oder U. (<i>ubhayapada</i>),</li><li>Anordnung der Personen, über die entsprechenden Schaltflächen im Tabellenkopf des Editors: „Pāṇineisch“ (Standard: 3., 2., 1. Person, d. h. <i>prathama-, madhyama-, uttamapuruṣaḥ</i>) oder „Griech.-Lat.“ (1., 2., 3. Person). Die Wahl wird gespeichert und gilt an denselben Stellen wie die Stellung des Vokativs (Abschnitt 3): im Editor, in der Ansicht, im PDF, bei der Suche mit „Form bestimmen“ sowie in den Übungen bei der Auswahl der Personen, auf der Rückseite der Flashcards, in der Verortung und in der Vollständigen Flexion.</li></ul>"], ["5. Ansicht, PDF, Export, Import", "<ul><li><b>Ansicht:</b> zeigt die ausgewählten Paradigmen mit Anmerkungen und Farben. Das Kästchen „Anmerkungen“ oben rechts blendet die Anmerkungen ein oder aus; die Wahl bleibt gespeichert. Auf breiten Bildschirmen wählen Sie daneben unter „Spalten“ 1 oder 2; die markierte Zahl zeigt die aktuelle Einstellung.</li><li><b>PDF:</b> Der Dateiname lautet standardmäßig <i>Sanskrit-Flexionen_JJJJ-MM-TT</i> und kann geändert werden. Sie wählen außerdem, ob Anmerkungen und Farben gedruckt werden und ob im Hochformat (Paradigmen untereinander) oder im Querformat (je zwei nebeneinander) gedruckt wird.</li><li><b>Export:</b> Die Pfeilsymbole in der Werkzeugleiste speichern alle oder nur die ausgewählten Paradigmen als .json-Datei. Die App fragt, ob der SRS-Fortschritt mitgespeichert werden soll (Abschnitt 8).</li><li><b>Import:</b> Importierte Paradigmen werden unten angehängt, vorhandene bleiben unverändert.</li></ul>"], ["6. Üben", "<p>„Üben“ öffnet die Übungsauswahl. Zuerst wählen Sie „Bestimmen“ (zu einer Form Kasus bzw. Person und Numerus finden) oder „Bilden“ (umgekehrt: zu Kasus bzw. Person und Numerus die Form finden). Beide Bereiche haben je drei Übungsarten, grob von leicht nach schwer:</p><table><tr><th>Bestimmen</th><th>Bilden</th></tr><tr><td>Quiz</td><td>Quiz</td></tr><tr><td>Verortung</td><td>Flashcards</td></tr><tr><td>Flashcards</td><td>Vollständige Flexion</td></tr></table><p>Sind Paradigmen aus beiden Reitern ausgewählt, mischt die Übung Deklination und Konjugation. Jede Frage richtet sich nach ihrem eigenen Paradigma, im Quiz stammen die Antwortmöglichkeiten nur aus demselben Bereich. Im Filter erscheinen Kasus und Personen dann getrennt.</p><p>Vor dem Start können Sie die Übung mit Filtern einschränken (Deklination: Numerus und Kasus; Konjugation: Numerus, Person, Präsensklasse und Diathese) und die Fragenanzahl festlegen.</p><ul><li><b>Verortung:</b> Sie sehen eine leere Tabelle und klicken auf die gefragte Zelle. In der Deklination sind das Kasus und Numerus, in der Konjugation Person und Numerus. In der Konjugation bestimmen Sie außerdem Tempus bzw. Modus. Zur Auswahl stehen die der geübten Paradigmen. Gibt es nur eines, ist es bereits vorgewählt. So prägt sich auch die Position der Formen im Paradigma ein.</li><li><b>Vollständige Flexion:</b> Hier tragen Sie das ganze Paradigma ein, in vier Modi: Frei (beliebige Reihenfolge), Horizontal (zeilenweise), Vertikal (spaltenweise) und Zufällig (die Formen müssen in vorgegebener, zufälliger Reihenfolge eingegeben werden). Die Eingabe funktioniert wie im Editor (Abschnitt 3, „IAST eingeben“). Falsche Formen werden rot, richtige grün markiert. Ist das Paradigma vollständig, folgt nach kurzer Pause die nächste Aufgabe. Mit „Lösungen“ lassen Sie sich das ganze Paradigma anzeigen. Die Aufgabe gilt dann allerdings nicht als gelöst (Abschnitt 7).</li><li><b>Alternativformen:</b> In Quiz und Flashcards erscheinen alle Varianten. In der Vollständigen Flexion genügt eine von ihnen.</li><li><b>Abbrechen:</b> Am Computer über die Schaltfläche „Abbrechen“ unten links oder mit Esc, am Handy über das × oben rechts.</li></ul><h4>Tastatur</h4><p>Am Computer lassen sich die Übungen zusätzlich zur Maus auch mit der Tastatur bedienen.</p><ul><li><b>Übungsauswahl:</b> Die Pfeiltasten springen der Reihe nach durch alle Schaltflächen: Übungsarten, Filter (bei geöffnetem Filter auch durch dessen Optionen), Fragenanzahl, „Übung starten“, „Bestimmen“ und „Bilden“. Enter auf einer Übungsart startet diese sofort, auf allen anderen Schaltflächen löst Enter sie aus. Im Feld für die Fragenanzahl ändern ↑ und ↓ die Zahl.</li><li><b>Quiz:</b> Antwort mit den Pfeiltasten wählen und mit Enter bestätigen. Ein zweites Enter führt zur nächsten Frage.</li><li><b>Flashcards:</b> Enter dreht die Karte um. Danach führt die Pfeiltaste ← („Nicht gewusst“) bzw. → („Gewusst“) direkt zur nächsten Karte.</li><li><b>Ergebnis:</b> Am Ende zeigt die App die Anzahl der richtigen Antworten und den Prozentwert. Danach starten Sie mit „Nächste Runde“ eine neue Runde oder beenden die Übung mit „Abschließen“.</li></ul>"], ["7. Wiederholungssystem (SRS)", "<p>SRS steht für <i>Spaced-Repetition-System</i> („System verteilter Wiederholung“). Jedes Paradigma durchläuft fünf Lernstufen nach dem Leitner-Prinzip (Leitner, Sebastian. <i>So lernt man lernen: Angewandte Lernpsychologie – ein Weg zum Erfolg.</i> Freiburg im Breisgau / Basel / Wien: Herder 1972). Je höher die Stufe, desto größer der Abstand bis zur nächsten Wiederholung:</p><table><tr><th>Stufe</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Wiederholung nach</td><td>1 Tag</td><td>3 Tagen</td><td>7 Tagen</td><td>14 Tagen</td><td>30 Tagen</td></tr></table><ul><li><b>Aufstieg:</b> Löst man ein Paradigma in der Vollständigen Flexion vollständig ohne „Lösungen“, steigt es eine Stufe auf. Nur diese Übung zählt für das SRS.</li><li><b>Rückfall:</b> Nach „Abbrechen“ oder nach Nutzung von „Lösungen“ fällt das Paradigma auf Stufe 1 zurück. Falsche Eingaben zählen nicht: Sie lassen sich ausbessern, bis alle Formen grün sind. Der bloße Zeitablauf senkt die Stufe nicht.</li><li><b>Termin:</b> Das Datum der nächsten Wiederholung wird nach jeder Übung neu berechnet.</li><li><b>Anzeige:</b> Die aktuelle Stufe steht oben rechts auf der Karte. Ein Klick darauf öffnet das SRS-Info-Fenster. Fällige Paradigmen sind auf der Karte mit „Fällig“ markiert. Über der Bibliothek erscheint außerdem ein roter Button mit Blitzsymbol und der Anzahl der fälligen Paradigmen („fällig“). Ein Klick wählt alle fälligen Paradigmen zum Üben aus.</li><li><b>Ausschalten:</b> Im SRS-Info-Fenster lässt sich die Verwendung des SRS durch Abhaken des Kästchens ausschalten. Dann zeigt die Karte nur „SRS“, Stufen und Fälligkeit bleiben unverändert gespeichert und kehren beim Wiedereinschalten zurück.</li></ul>"], ["8. Speicherung, Sicherung, Datenschutz", "<p>Alles wird nur im Browser auf Ihrem Gerät gespeichert: Paradigmen (samt ignorierten Sandhi-Hinweisen), SRS-Stand, Farbschema, Schriftgröße und -art, Anzeigeschrift (IAST oder Devanāgarī), Devanāgarī-Schrift, eigene Schriften, zuletzt geöffneter Bereich, Eingabehilfe, Einstellung „ṇ &amp; ṣ“, Vokativposition, Anordnung der Personen, Position der IAST-Zeichenpalette, Such-Einstellungen sowie der Auf-/Zuklappzustand der Bibliothek. Werden die Browserdaten gelöscht, gehen sie verloren. Sichern Sie Ihre Paradigmen daher regelmäßig über den Export als .json-Datei.</p><p>Beim Export wählen Sie, ob der SRS-Fortschritt mitgespeichert wird: Für ein persönliches Backup empfiehlt sich das, beim Weitergeben an andere eher nicht.</p><p><b>Datenschutz:</b> Die Schriften sind eingebettet. Es werden keine Daten an Dritte übertragen.</p>"]],
-  "en": [["1. Overview", "<p>The trainer contains no ready-made paradigms: you enter them yourself or import them (section 5). You decide on the classification, the names of its levels and the labels of the tables, to suit your grammar and your teaching. You can also choose the position of the vocative and the order of the persons. Typing in the paradigms is in itself a first learning exercise.</p><h4>Five buttons at the top</h4><p>At the top there are five round buttons: language (DE/EN), script (IAST/देव), information (i), full screen, and light/dark mode. On the start page they are always visible. Inside the app they appear when you move the mouse to the top edge of the screen (on a touchscreen: by tapping). At the same time, an arrow pointing left appears at the top left; it leads back to the start page.</p><ul><li><b>DE/EN:</b> switches the interface language between German and English.</li><li><b>IAST/देव:</b> opens the script menu. There you choose whether forms are displayed in IAST or in Devanāgarī. The stored data remain unchanged, and in the exercises you can answer in either script. Optionally, you can specify your own font for all text in Latin script (interface and IAST). For Devanāgarī, nine fonts are available, and your own font is possible as well. A text sample shows the selected font immediately.</li><li><b>Information (i):</b> project information (version, concept, period of development), technical implementation, fonts, use and compatibility, licence, and this guide.</li></ul><p>Clicking the tile on the start page opens the library with the tabs “Declension” and “Conjugation”.</p>"], ["2. The library (main page)", "<ul><li><b>“+ New”</b> creates a new paradigm (section 3).</li><li><b>Classification:</b> paradigms are arranged in levels of your own choosing, e.g. in declension “Consonant declension → Stems with several forms → <i>at</i>-declension” and in conjugation “Primary conjugation → Present system → Present indicative → 2nd present class”. Clicking a level title expands or collapses that level; “Expand all” and “Collapse all” act on all levels. At first start everything is collapsed; afterwards the last state is kept.</li><li><b>Search:</b> the search field searches titles and nominal stems or verbs, as well as the classification levels. The gear icon in the field lets you choose what is searched, optionally also the notes and the forms themselves. Diacritics are ignored (<i>bhu</i> finds <i>bhū</i>). With “Identify form”, the search shows where an entered form occurs exactly in a paradigm, e.g. <i>phale</i> → “Voc. Sg., Nom./Acc./Voc. Du. of <i>phala-</i>, n.” By default, title, nominal stem or verb, and classification levels are checked.</li><li><b>Display filters:</b> in declension you filter by gender (m., f., n., or — for nouns without gender, namely the personal pronouns of the 1st and 2nd person and the cardinal numbers from 5 to 18). In conjugation you filter by voice (P., Ā., U.). P. (<i>parasmaipada</i>) and Ā. (<i>ātmanepada</i>) are visible by default; U. (<i>ubhayapada</i>) shows only verbs that inflect in both voices. The filters can be combined.</li><li><b>Cards:</b> when you hover over a card (on a touchscreen: tap), “Practice”, view (eye, shows only this paradigm, always in one column), edit (pencil), duplicate and delete (bin, with confirmation) appear. The copy is called “… (Copy)” and is placed directly after the original.</li><li><b>Sorting mode:</b> the icon with the two vertical arrows (on the left of the toolbar) opens the view “Hierarchical ordering”. There you move levels and paradigms up or down with arrow icons. “Close sorting” saves the order.</li><li><b>Font:</b> A− and A+ decrease or increase the size of the Sanskrit text and the card titles, but not of the controls. The T icon switches IAST between a serif and a sans-serif font.</li><li><b>Selection:</b> the checkboxes on the cards (or “Select all”) bring up “View” (section 5), “Practice” (section 6) and “PDF” (section 5). When paradigms are selected, “+ New” turns into “Delete …”. After a confirmation, the deletion can still be undone. The export arrow is also highlighted (section 5). The selection is kept when you switch between “Declension” and “Conjugation”. The number on each tab shows how many paradigms are selected there. This lets you practise both together (section 6). “View”, “PDF”, export and delete also apply to the whole selection.</li><li><b>Tooltips:</b> icons and buttons show a short explanation when you hover over them, on a touchscreen when you press and hold.</li></ul>"], ["3. Declension: creating a paradigm", "<ul><li><b>Classification:</b> up to 8 levels; the turquoise “+” adds one, “×” removes it.</li></ul><h4>Header data</h4><ul><li><b>Name / title</b> (heading of the card) and <b>nominal stem</b> (e.g. <i>deva-</i>).</li><li><b>Supplement</b> (T icon): additional information on the nominal stem, e.g. a translation. It is written into the nominal stem field as HTML code and can be changed there, for example to set it in italics or in colour.</li><li><b>Gender:</b> m., f., n. or — (for nouns without gender: personal pronouns of the 1st and 2nd person, cardinal numbers from 5 to 18).</li><li><b>Card colour</b> (optional): 5 light background colours.</li><li><b>Notes</b> (optional): mnemonics, irregularities etc., visible in the View and optionally in the PDF.</li></ul><h4>Table</h4><ul><li><b>Vocative:</b> with the gear icon next to the row label “Vocative” you place it after the nominative or at the end after the locative. The choice applies to the editor, the View, the PDF and the search with “Identify form”. In the exercises it applies to the selection of cases before starting, to the back of the flashcards, where all positions of a form are listed (e.g. <i>phale</i>: “Loc. Sg.” and “Nom., Voc., Acc. Du.”), and to Placement and Full inflection. The Quiz asks for only one position at a time, so the order plays no role there. For words without a vocative (e.g. personal pronouns of the 1st and 2nd person) you hide it there. A button below the table shows it again.</li><li><b>Labels:</b> row and column headings can be renamed, also in other languages or scripts, e.g. <i>prathamā vibhaktiḥ</i> instead of “Nominative” or <i>ekavacanam</i> instead of “Singular”. Devanāgarī is automatically displayed slightly larger.</li><li><b>Alternative forms:</b> separate several valid forms with / (with or without spaces), e.g. <i>śucyai/śucaye</i>.</li><li><b>Devanāgarī preview:</b> if Devanāgarī is selected in the script menu, the editor shows a preview in Devanāgarī below each field and below the nominal stem. So you type in IAST and immediately see the Devanāgarī form.</li></ul><h4>Entering IAST (three options)</h4><ul><li>Your own keyboard layout or software, e.g. <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a> for Windows.</li><li><b>Character palette:</b> the “ā” button opens a movable palette. Its last position is saved.</li><li><b>Layered typing:</b> a character is typed from its parts, from top to bottom: ā = -a, ṭ = t., ṝ = -r., ś = 's, ṅ = .n, ñ = ~n etc. This notation is taken from the “Sanskrit Writer” of the Sanskrit Research Institute, Auroville (<a href=\"https://sri.auroville.org/projects/sanskrit-writer/\" target=\"_blank\" rel=\"noopener\">sri.auroville.org/projects/sanskrit-writer</a>).</li></ul><p>Forms can also be entered in Devanāgarī (Unicode), e.g. with the live mode of <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a>. They, too, appear in the script set at the top under IAST/देव: what you type in Devanāgarī can thus also be displayed in IAST.</p><h4>Input help</h4><p>The “Input help” checkbox in the editor toolbar (to the right of “ā”) is active by default and can be switched off there. When you enter a form, it is automatically copied into the fields with the same form (e.g. Instr./Dat./Abl. Du.; details appear when you click or tap “Input help”). If the vocative dual or plural is preceded by the particle of address <i>he</i>, only the word without <i>he</i> is copied into the other fields.</p><h4>Search &amp; replace</h4><p>This function replaces a sequence of letters in all forms of the paradigm: <i>dev</i> → <i>īśvar</i> turns the paradigm of <i>deva-</i> into that of <i>īśvara-</i>. “Replace all” carries it out. It is also useful for replacing a final <i>ḥ</i> with <i>s</i> in an existing paradigm (e.g. <i>devaḥ</i> → <i>devas</i>). The reverse (<i>s</i> → <i>ḥ</i>) replaces every <i>s</i> and is therefore only useful if the paradigm contains no other <i>s</i>.</p><h4>ṇ &amp; ṣ</h4><p>If the “ṇ &amp; ṣ” checkbox is checked (default), the app checks the endings for the retroflexion of <i>n</i> (→ <i>ṇ</i>) and <i>s</i> (→ <i>ṣ</i>) according to the <i>nati</i> and RUKI rules. Deviations appear as “sandhi hints” above the table. The affected fields have a yellow border. Each hint can be applied or ignored; nothing is changed automatically. Some exceptions (e.g. <i>puṃsu</i>) are built in.</p><h4>Save</h4><p>“Save” (top right) saves the paradigm. When you edit a saved paradigm, “Save as new paradigm” creates a copy. The original remains unchanged.</p>"], ["4. Conjugation", "<p>The structure largely corresponds to declension (classification, card colour, notes, entering IAST, alternative forms, Devanāgarī preview, search &amp; replace, ṇ &amp; ṣ; see section 3). There is no input help; all forms are entered individually. In addition, the editor asks for:</p><ul><li>tense/mood, written out and as an abbreviation (the abbreviation appears in the exercises),</li><li>verb, e.g. verbal root and 3rd sg. pres. ind.,</li><li>present class 1–10 (gaṇa),</li><li>voice: P. (<i>parasmaipada</i>), Ā. (<i>ātmanepada</i>) or U. (<i>ubhayapada</i>),</li><li>order of the persons, via the corresponding buttons in the table header of the editor: “Pāṇinean” (default: 3rd, 2nd, 1st person, i.e. <i>prathama-, madhyama-, uttamapuruṣaḥ</i>) or “Graeco-Lat.” (1st, 2nd, 3rd person). The choice is saved and applies wherever the position of the vocative does (section 3): in the editor, the View, the PDF, the search with “Identify form”, and in the exercises to the selection of persons, the back of the flashcards, Placement and Full inflection.</li></ul>"], ["5. View, PDF, export, import", "<ul><li><b>View:</b> shows the selected paradigms with notes and colours. The “Notes” checkbox at the top right shows or hides the notes; the choice is saved. On wide screens you choose 1 or 2 under “Columns” next to it; the highlighted number shows the current setting.</li><li><b>PDF:</b> the default file name is <i>Sanskrit-paradigms_YYYY-MM-DD</i> and can be changed. You also choose whether notes and colours are printed, and whether to print in portrait (paradigms one below the other) or landscape (two side by side).</li><li><b>Export:</b> the arrow icons in the toolbar save all or only the selected paradigms as a .json file. The app asks whether the SRS progress should be included (section 8).</li><li><b>Import:</b> imported paradigms are appended at the end; existing ones remain unchanged.</li></ul>"], ["6. Practice", "<p>“Practice” opens the exercise selection. First you choose “Identify” (find case or person and number for a form) or “Form” (the other way round: find the form for a case or person and number). Each has three types of exercise, roughly from easy to difficult:</p><table><tr><th>Identify</th><th>Form</th></tr><tr><td>Quiz</td><td>Quiz</td></tr><tr><td>Placement</td><td>Flashcards</td></tr><tr><td>Flashcards</td><td>Full inflection</td></tr></table><p>If paradigms from both tabs are selected, the exercise mixes declension and conjugation. Each question follows its own paradigm; in the Quiz the answer options come only from the same area. The filter then shows cases and persons separately.</p><p>Before starting, you can narrow the exercise down with filters (declension: number and case; conjugation: number, person, present class and voice) and set the number of questions.</p><ul><li><b>Placement:</b> you see an empty table and click the cell asked for. In declension this means case and number, in conjugation person and number. In conjugation you also determine the tense or mood; the choice consists of those of the paradigms being practised. If there is only one, it is already preselected. In this way you also memorise the position of the forms in the paradigm.</li><li><b>Full inflection:</b> here you enter the whole paradigm, in four modes: Free (any order), Horizontal (row by row), Vertical (column by column) and Random (the forms must be entered in a given random order). Input works as in the editor (section 3, “Entering IAST”). Wrong forms are marked red, correct ones green. When the paradigm is complete, the next task follows after a short pause. “Solutions” shows the whole paradigm. The task then, however, does not count as solved (section 7).</li><li><b>Alternative forms:</b> in Quiz and Flashcards all variants appear. In Full inflection one of them is sufficient.</li><li><b>Cancel:</b> on a computer via the “Cancel” button at the bottom left or with Esc, on a phone via the × at the top right.</li></ul><h4>Keyboard</h4><p>On a computer, the exercises can be operated with the keyboard as well as with the mouse.</p><ul><li><b>Exercise selection:</b> the arrow keys move through all buttons in turn: exercise types, Filter (when the filter is open, also through its options), number of questions, “Start exercise”, “Identify” and “Form”. Enter on an exercise type starts it at once; on all other buttons Enter activates them. In the field for the number of questions, ↑ and ↓ change the number.</li><li><b>Quiz:</b> select the answer with the arrow keys and confirm with Enter. A second Enter leads to the next question.</li><li><b>Flashcards:</b> Enter turns the card over. After that, the arrow key ← (“Not known”) or → (“Known”) leads directly to the next card.</li><li><b>Result:</b> at the end the app shows the number of correct answers and the percentage. You then start a new round with “Next round” or end the exercise with “Finish”.</li></ul>"], ["7. Repetition system (SRS)", "<p>SRS stands for <i>spaced repetition system</i>. Each paradigm passes through five learning stages according to the Leitner system (Leitner, Sebastian. <i>So lernt man lernen: Angewandte Lernpsychologie – ein Weg zum Erfolg.</i> Freiburg im Breisgau / Basel / Wien: Herder 1972). The higher the stage, the longer the interval until the next review:</p><table><tr><th>Stage</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Review after</td><td>1 day</td><td>3 days</td><td>7 days</td><td>14 days</td><td>30 days</td></tr></table><ul><li><b>Moving up:</b> if a paradigm is completed in Full inflection without “Solutions”, it moves up one stage. Only this exercise counts for the SRS.</li><li><b>Falling back:</b> after “Cancel” or after using “Solutions”, the paradigm falls back to stage 1. Wrong entries do not count: they can be corrected until all forms are green. The mere passing of time does not lower the stage.</li><li><b>Date:</b> the date of the next review is recalculated after each exercise.</li><li><b>Display:</b> the current stage is shown at the top right of the card. Clicking it opens the SRS information window. Paradigms that are due are marked “Due” on the card. In addition, a red button with a lightning icon and the number of due paradigms (“due”) appears above the library. Clicking it selects all due paradigms for practice.</li><li><b>Switching off:</b> in the SRS information window you can switch off the SRS by unchecking the checkbox. The card then shows only “SRS”; stages and due dates remain stored unchanged and return when you switch it on again.</li></ul>"], ["8. Storage, backup, privacy", "<p>Everything is stored only in the browser on your device: paradigms (including ignored sandhi hints), SRS status, colour scheme, font size and type, display script (IAST or Devanāgarī), Devanāgarī font, your own fonts, last opened area, input help, the “ṇ &amp; ṣ” setting, vocative position, order of persons, position of the IAST character palette, search settings, and the expanded/collapsed state of the library. If the browser data are deleted, they are lost. Therefore back up your paradigms regularly via export as a .json file.</p><p>When exporting, you choose whether the SRS progress is included: this is recommended for a personal backup, but less so when passing paradigms on to others.</p><p><b>Privacy:</b> the fonts are embedded. No data are transmitted to third parties.</p>"]]
+  "de": [["1. Überblick", "<p>Der Trainer enthält keine fertigen Paradigmen: Sie erfassen sie selbst oder importieren sie (Abschnitt 5). Gliederung, Benennung der Ebenen und Beschriftung der Tabellen bestimmen Sie selbst, passend zu Ihrer Grammatik und Ihrem Unterricht. Wählbar sind außerdem die Stellung des Vokativs und die Reihenfolge der Personen. Das Eintippen der Paradigmen ist zugleich eine erste Lernübung.</p><h4>Fünf Schaltflächen am oberen Rand</h4><p>Oben befinden sich fünf runde Schaltflächen: Sprache (DE/EN), Schrift (IAST/देव), Informationen (i), Vollbild sowie Hell-/Dunkelmodus. Auf der Startseite sind sie immer sichtbar. Innerhalb der App erscheinen sie, wenn Sie die Maus an den oberen Bildrand bewegen (am Touchscreen: durch Antippen). Gleichzeitig erscheint oben links ein Pfeil nach links, der zur Startseite zurückführt.</p><ul><li><b>DE/EN:</b> schaltet die Sprache der Oberfläche zwischen Deutsch und Englisch um.</li><li><b>IAST/देव:</b> öffnet das Schriftmenü. Dort wählen Sie, ob die Formen in IAST oder in Devanāgarī angezeigt werden. Die gespeicherten Daten bleiben dabei unverändert, und in den Übungen können Sie in beiden Schriften antworten. Optional geben Sie eine eigene Schrift für alle Texte in lateinischer Schrift an (Oberfläche und IAST). Für Devanāgarī stehen neun Schriften zur Wahl, ebenfalls ist eine eigene möglich. Ein Textbeispiel zeigt die gewählte Schrift sofort an.</li><li><b>Informationen (i):</b> Projektinformationen (Version, Konzeption, Erstellungszeitraum), technische Umsetzung, Schriftarten, Nutzung und Kompatibilität, Lizenz sowie diese Anleitung.</li></ul><p>Ein Klick auf die Kachel der Startseite öffnet die Bibliothek mit den Reitern „Deklination“ und „Konjugation“.</p>"], ["2. Die Bibliothek (Hauptseite)", "<ul><li><b>„+ Neu“</b> legt ein neues Paradigma an (Abschnitt 3).</li><li><b>Gliederung:</b> Die Paradigmen sind nach selbst gewählten Ebenen geordnet, z. B. in der Deklination „Konsonantische Deklination → Mehrstämmige Deklination → <i>at</i>-Deklination“ und in der Konjugation „Primäre Konjugation → Präsenssystem → Präsens Indikativ → 2. Präsensklasse“. Ein Klick auf einen Ebenentitel klappt die Ebene auf oder zu, „Einklappen“ bzw. „Ausklappen“ wirkt auf alle Ebenen. Beim ersten Start ist alles eingeklappt, danach bleibt der zuletzt gewählte Zustand erhalten.</li><li><b>Suche:</b> Das Suchfeld durchsucht Titel und Nominalstamm bzw. Verb sowie die Gliederungsebenen. Über das Zahnradsymbol im Feld wählen Sie, was durchsucht wird, optional auch die Anmerkungen und die Formen selbst. Die Diakritika werden dabei nicht beachtet (<i>bhu</i> findet <i>bhū</i>). Mit „Form bestimmen“ zeigt die Suche zu einer eingegebenen Form, wo sie in einem Paradigma genau so vorkommt, z. B. <i>phale</i> → „Vok. Sg., Nom./Akk./Vok. Du. von <i>phala-</i>, n.“ Standardmäßig sind Titel, Nominalstamm bzw. Verb und Gliederungsebenen angehakt.</li><li><b>Anzeigefilter:</b> In der Deklination filtern Sie nach Genus (m., f., n., oder — für Nomina ohne Genus, nämlich Personalpronomina der 1. und 2. Person und Kardinalzahlen von 5 bis 18). In der Konjugation filtern Sie nach Diathese (P., Ā., U.). Dabei sind P. (<i>parasmaipada</i>) und Ā. (<i>ātmanepada</i>) standardmäßig sichtbar, U. (<i>ubhayapada</i>) zeigt nur Verben, die in beiden Diathesen flektieren. Die Filter lassen sich kombinieren. Gibt es ausgeblendete Paradigmen (Abschnitt 3), erscheint rechts daneben der Knopf „Ausgeblendete“ (durchgestrichenes Auge, am Handy nur das Symbol). Ist er aktiv, werden auch diese Paradigmen angezeigt, gekennzeichnet durch das durchgestrichene Auge vor dem Titel.</li><li><b>Karten:</b> Beim Darüberfahren (am Touchscreen: Antippen) erscheinen „Üben“, Ansicht (Tabellensymbol, zeigt nur dieses Paradigma, immer einspaltig), Bearbeiten (Stift), Kopieren und Löschen (Papierkorb, mit Rückfrage). Die Kopie heißt „… (Kopie)“ und steht direkt hinter dem Original.</li><li><b>Sortiermodus:</b> Das Symbol mit den zwei senkrechten Pfeilen (links in der Werkzeugleiste) öffnet die Ansicht „Hierarchische Reihung“. Dort verschieben Sie Ebenen und Paradigmen mit Pfeilsymbolen nach oben oder unten. „Fertig“ speichert die Reihenfolge.</li><li><b>Schrift:</b> A− und A+ verkleinern bzw. vergrößern die Sanskrit-Texte und Kartentitel, nicht aber die Bedienelemente. Das T-Symbol wechselt für IAST zwischen Serifen- und serifenloser Schrift.</li><li><b>Auswahl:</b> Über die Kästchen an den Karten (oder „Alles auswählen“) erscheinen „Ansicht“ (Abschnitt 5), „Üben“ (Abschnitt 6) und „PDF“ (Abschnitt 5). Bei ausgewählten Paradigmen wird aus „+ Neu“ die Schaltfläche „… löschen“. Nach einer Rückfrage lässt sich das Löschen noch rückgängig machen. Außerdem hebt sich der Export-Pfeil hervor (Abschnitt 5). Die Auswahl bleibt beim Wechsel zwischen „Deklination“ und „Konjugation“ erhalten. Die Zahl an jedem Reiter zeigt, wie viele Paradigmen dort ausgewählt sind. So lassen sich beide Bereiche gemeinsam üben (Abschnitt 6). „Ansicht“, „PDF“, Export und Löschen betreffen ebenfalls die gesamte Auswahl. Rechts neben „PDF“ blendet das durchgestrichene Auge die ausgewählten Paradigmen aus, das Auge blendet sie wieder ein (Abschnitt 3, „Anzeige in der Bibliothek“). Ausgeblendete lassen sich nur auswählen, wenn der Filter „Ausgeblendete“ aktiv ist. So können Sie etwa eine Datei mit vielen Paradigmen importieren, alles ausblenden und dann nur das schon Gelernte wieder einblenden.</li><li><b>Tooltips:</b> Die Symbole und Schaltflächen zeigen beim Darüberfahren eine kurze Erklärung, am Touchscreen bei längerem Drücken.</li></ul>"], ["3. Deklination: Paradigma anlegen", "<ul><li><b>Klassifikation:</b> bis zu 8 Ebenen, das türkisfarbene „+“ fügt eine hinzu, „×“ entfernt sie.</li></ul><h4>Kopfdaten</h4><ul><li><b>Name/Titel</b> (Überschrift der Karte) und <b>Nominalstamm</b> (z. B. <i>deva-</i>).</li><li><b>Zusatz</b> (T-Symbol): ergänzende Angabe zum Nominalstamm, z. B. eine Übersetzung. Sie wird als HTML-Code ins Feld des Nominalstamms geschrieben und lässt sich dort ändern, etwa um sie kursiv oder farbig zu setzen.</li><li><b>Genus:</b> M., F., N. oder — (für Nomina ohne Genus: Personalpronomina der 1. und 2. Person, Kardinalzahlen von 5 bis 18).</li><li><b>Kartenfarbe</b> (optional): 5 helle Hintergrundfarben.</li><li><b>Anmerkungen</b> (optional): Merkhilfen, Unregelmäßigkeiten u. Ä., sichtbar in der Ansicht und optional im PDF.</li><li><b>Anzeige in der Bibliothek:</b> „Sichtbar“ (Standard) oder „Ausgeblendet“. Ausgeblendete Paradigmen erscheinen in der Bibliothek nur, wenn dort der Filter „Ausgeblendete“ aktiv ist. Nur dann zählen sie auch zu den fälligen Wiederholungen. So lassen sich etwa seltene oder unregelmäßige Flexionen, Paradigmen außerhalb des eigenen Lehrbuchs oder noch nicht gelernte Formen zurückstellen, ohne sie zu löschen. Für viele Paradigmen auf einmal gibt es in der Bibliothek „Ausblenden“ und „Einblenden“ (Abschnitt 2).</li></ul><h4>Tabelle</h4><ul><li><b>Vokativ:</b> Über das Zahnradsymbol neben dem Zeilenkopf „Vokativ“ legen Sie ihn nach dem Nominativ oder ans Ende nach dem Lokativ. Die Wahl gilt für den Editor, die Ansicht, das PDF und die Suche mit „Form bestimmen“. In den Übungen gilt sie für die Auswahl der Kasus vor dem Start, für die Rückseite der Flashcards, wo alle Stellen einer Form aufgeführt werden (z. B. <i>phale</i>: „Lok. Sg.“ und „Nom., Vok., Akk. Du.“), sowie für Verortung und Vollständige Flexion. Bei Wörtern ohne Vokativ (z. B. Personalpronomina der 1. und 2. Person) blenden Sie ihn dort aus. Eine Schaltfläche unter der Tabelle blendet ihn wieder ein.</li><li><b>Beschriftungen:</b> Zeilen- und Spaltenköpfe sind umbenennbar, auch in anderen Sprachen oder Schriften, z. B. <i>prathamā vibhaktiḥ</i> statt „Nominativ“ oder <i>ekavacanam</i> statt „Singular“. Devanāgarī wird automatisch etwas größer dargestellt.</li><li><b>Alternativformen:</b> Mehrere gültige Formen trennen Sie mit / (mit oder ohne Leerzeichen), z. B. <i>śucyai/śucaye</i>.</li><li><b>Devanāgarī-Vorschau:</b> Ist im Schriftmenü Devanāgarī gewählt, zeigt der Editor unter jedem Feld und unter dem Nominalstamm eine Vorschau in Devanāgarī. So tippen Sie in IAST und sehen sofort die Devanāgarī-Form. Felder, die bereits Devanāgarī enthalten, erhalten keine Vorschau.</li></ul><h4>IAST eingeben (drei Möglichkeiten)</h4><ul><li>Eigene Tastaturbelegung oder Software, z. B. <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a> für Windows.</li><li><b>Zeichenpalette:</b> Die Schaltfläche „ā“ öffnet eine verschiebbare Palette. Ihre letzte Position wird gespeichert.</li><li><b>Schichtschreibweise:</b> Ein Zeichen wird aus seinen Teilen von oben nach unten getippt: ā = -a, ṭ = t., ṝ = -r., ś = 's, ṅ = .n, ñ = ~n usw. Die Schreibweise ist aus dem „Sanskrit Writer“ des Sanskrit Research Institute, Auroville übernommen (<a href=\"https://sri.auroville.org/projects/sanskrit-writer/\" target=\"_blank\" rel=\"noopener\">sri.auroville.org/projects/sanskrit-writer</a>).</li></ul><p>Formen lassen sich auch in Devanāgarī (Unicode) eingeben, z. B. mit dem Live-Modus von <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a>. Im Editor bleiben sie so stehen, wie sie eingegeben wurden. In Ansicht, PDF und Übungen erscheinen sie in der Schrift, die oben unter IAST/देव eingestellt ist: Was Sie in Devanāgarī tippen, lässt sich also auch in IAST anzeigen.</p><h4>Eingabehilfe</h4><p>Das Kästchen „Eingabehilfe“ in der Werkzeugzeile des Editors (rechts neben „ā“) ist standardmäßig aktiv und lässt sich dort ausschalten. Gibt man eine Form ein, wird sie automatisch auch in die Felder mit gleicher Form übernommen (z. B. Instr./Dat./Abl. Du.; Näheres zeigt ein Klick bzw. Tippen auf „Eingabehilfe“). Steht vor dem Vokativ im Dual oder Plural die Anredepartikel <i>he</i>, wird nur das Wort ohne <i>he</i> in die anderen Felder übertragen. In Editor, Ansicht und PDF bleibt <i>he</i> stehen, in den Übungen wird es nicht angezeigt. In der Vollständigen Flexion gilt die Eingabe mit und ohne <i>he</i> als richtig.</p><h4>Suchen &amp; Ersetzen</h4><p>Diese Funktion ersetzt eine Buchstabenfolge in allen Formen des Paradigmas: <i>dev</i> → <i>īśvar</i> wandelt das Paradigma von <i>deva-</i> in das von <i>īśvara-</i> um. „Alle ersetzen“ führt es aus. Stehen in den beiden Feldern nur <i>ḥ</i> und <i>s</i> (in beliebiger Richtung), erscheint zusätzlich „Im Auslaut global ersetzen“. Es ersetzt nur am Wortende (z. B. <i>devaḥ</i> → <i>devas</i>, nicht aber den <i>ḥ</i> in <i>duḥkha</i>), dafür in allen Paradigmen der Deklination und Konjugation, auch in den ausgeblendeten. Vorher nennt eine Rückfrage die Zahl der betroffenen Formen, danach lässt sich die Ersetzung mit „Rückgängig“ zurücknehmen.</p><h4>ṇ &amp; ṣ</h4><p>Ist das Kästchen „ṇ &amp; ṣ“ angehakt (Standard), prüft die App die Endungen auf die Retroflexion von <i>n</i> (→ <i>ṇ</i>) und <i>s</i> (→ <i>ṣ</i>) nach der <i>nati</i>- und der RUKI-Regel. Abweichungen erscheinen als „Sandhi-Hinweise“ über der Tabelle. Die betroffenen Felder sind gelb umrandet. Jeder Hinweis lässt sich übernehmen oder ignorieren; nichts wird automatisch geändert. Einige Ausnahmen (z. B. <i>puṃsu</i>) sind eingebaut.</p><h4>Sichern</h4><p>„Sichern“ (oben rechts) speichert das Paradigma. Beim Bearbeiten eines gespeicherten Paradigmas legt „Als neues Paradigma sichern“ eine Kopie an. Das Original bleibt unverändert.</p>"], ["4. Konjugation", "<p>Der Aufbau entspricht weitgehend der Deklination (Klassifikation, Kartenfarbe, Anmerkungen, Anzeige in der Bibliothek, Eingabe von IAST, Alternativformen, Devanāgarī-Vorschau, Suchen &amp; Ersetzen, ṇ &amp; ṣ; siehe Abschnitt 3). Eine Eingabehilfe gibt es nicht, alle Formen werden einzeln eingetragen. Im Editor sind zusätzlich diese Angaben auszufüllen:</p><ul><li>Tempus/Modus, ausgeschrieben und als Kürzel (das Kürzel erscheint in den Übungen),</li><li>Verb, z. B. Verbalwurzel und 3. Sg. Präs. Ind.,</li><li>Präsensklasse 1–10 (Gaṇa),</li><li>Diathese: P. (<i>parasmaipada</i>), Ā. (<i>ātmanepada</i>) oder U. (<i>ubhayapada</i>),</li><li>Anordnung der Personen, über die entsprechenden Schaltflächen im Tabellenkopf des Editors: „Pāṇineisch“ (Standard: 3., 2., 1. Person, d. h. <i>prathama-, madhyama-, uttamapuruṣaḥ</i>) oder „Griech.-Lat.“ (1., 2., 3. Person). Die Wahl wird gespeichert und gilt an denselben Stellen wie die Stellung des Vokativs (Abschnitt 3): im Editor, in der Ansicht, im PDF, bei der Suche mit „Form bestimmen“ sowie in den Übungen bei der Auswahl der Personen, auf der Rückseite der Flashcards, in der Verortung und in der Vollständigen Flexion.</li></ul>"], ["5. Ansicht, PDF, Export, Import", "<ul><li><b>Ansicht:</b> zeigt die ausgewählten Paradigmen mit Anmerkungen und Farben. Das Kästchen „Anmerkungen“ oben rechts blendet die Anmerkungen ein oder aus. Die Wahl bleibt gespeichert. Auf breiten Bildschirmen wählen Sie daneben unter „Spalten“ 1 oder 2.</li><li><b>PDF:</b> Der Dateiname lautet standardmäßig <i>Sanskrit-Flexionen_JJJJ-MM-TT</i> und kann geändert werden. Sie wählen außerdem, ob Anmerkungen und Farben gedruckt werden und ob im Hochformat (Paradigmen untereinander) oder im Querformat (je zwei nebeneinander) gedruckt wird.</li><li><b>Export:</b> Die Pfeilsymbole in der Werkzeugleiste speichern alle oder nur die ausgewählten Paradigmen als .json-Datei. Die App fragt, ob der SRS-Fortschritt mitgespeichert werden soll (Abschnitt 8).</li><li><b>Import:</b> Importierte Paradigmen werden unten angehängt, vorhandene bleiben unverändert.</li></ul>"], ["6. Üben", "<p>„Üben“ öffnet die Übungsauswahl. Zuerst wählen Sie „Bestimmen“ (zu einer Form Kasus bzw. Person und Numerus finden) oder „Bilden“ (umgekehrt: zu Kasus bzw. Person und Numerus die Form finden). Beide Bereiche haben je drei Übungsarten, grob von leicht nach schwer:</p><table><tr><th>Bestimmen</th><th>Bilden</th></tr><tr><td>Quiz</td><td>Quiz</td></tr><tr><td>Verortung</td><td>Flashcards</td></tr><tr><td>Flashcards</td><td>Vollständige Flexion</td></tr></table><p>Sind Paradigmen aus beiden Reitern ausgewählt, mischt die Übung Deklination und Konjugation. Jede Frage richtet sich nach ihrem eigenen Paradigma, im Quiz stammen die Antwortmöglichkeiten nur aus demselben Bereich. Im Filter erscheinen Kasus und Personen dann getrennt.</p><p>Vor dem Start können Sie die Übung mit Filtern einschränken (Deklination: Numerus und Kasus; Konjugation: Numerus, Person, Präsensklasse und Diathese) und die Fragenanzahl festlegen.</p><ul><li><b>Verortung:</b> Sie sehen eine leere Tabelle und klicken auf die gefragte Zelle. In der Deklination sind das Kasus und Numerus, in der Konjugation Person und Numerus. In der Konjugation bestimmen Sie außerdem Tempus bzw. Modus. Zur Auswahl stehen die der geübten Paradigmen. Gibt es nur eines, ist es bereits vorgewählt. So prägt sich auch die Position der Formen im Paradigma ein.</li><li><b>Vollständige Flexion:</b> Hier tragen Sie das ganze Paradigma ein, in vier Modi: Frei (beliebige Reihenfolge), Horizontal (zeilenweise), Vertikal (spaltenweise) und Zufällig (die Formen müssen in vorgegebener, zufälliger Reihenfolge eingegeben werden). Die Eingabe funktioniert wie im Editor (Abschnitt 3, „IAST eingeben“). Falsche Formen werden rot, richtige grün markiert. Ist das Paradigma vollständig, folgt nach kurzer Pause die nächste Aufgabe. Mit „Lösungen“ lassen Sie sich das ganze Paradigma anzeigen. Die Aufgabe gilt dann allerdings nicht als gelöst (Abschnitt 7).</li><li><b>Alternativformen:</b> In Quiz und Flashcards erscheinen alle Varianten. In der Vollständigen Flexion genügt eine von ihnen.</li><li><b>Abbrechen:</b> Am Computer über die Schaltfläche „Abbrechen“ unten links oder mit Esc, am Handy über das × oben rechts.</li></ul><h4>Tastatur</h4><p>Am Computer lassen sich die Übungen zusätzlich zur Maus auch mit der Tastatur bedienen.</p><ul><li><b>Übungsauswahl:</b> Die Pfeiltasten springen der Reihe nach durch alle Schaltflächen: Übungsarten, Filter (bei geöffnetem Filter auch durch dessen Optionen), Fragenanzahl, „Übung starten“, „Bestimmen“ und „Bilden“. Enter auf einer Übungsart startet diese sofort, auf allen anderen Schaltflächen löst Enter sie aus. Im Feld für die Fragenanzahl ändern ↑ und ↓ die Zahl.</li><li><b>Quiz:</b> Antwort mit den Pfeiltasten wählen und mit Enter bestätigen. Ein zweites Enter führt zur nächsten Frage.</li><li><b>Flashcards:</b> Enter dreht die Karte um. Danach führt die Pfeiltaste ← („Nicht gewusst“) bzw. → („Gewusst“) direkt zur nächsten Karte.</li><li><b>Ergebnis:</b> Am Ende zeigt die App die Anzahl der richtigen Antworten und den Prozentwert. Danach starten Sie mit „Nächste Runde“ eine neue Runde oder beenden die Übung mit „Abschließen“.</li></ul>"], ["7. Wiederholungssystem (SRS)", "<p>SRS steht für <i>Spaced-Repetition-System</i> („System verteilter Wiederholung“). Jedes Paradigma durchläuft fünf Lernstufen nach dem Leitner-Prinzip (Leitner, Sebastian. <i>So lernt man lernen: Angewandte Lernpsychologie – ein Weg zum Erfolg.</i> Freiburg im Breisgau / Basel / Wien: Herder 1972). Je höher die Stufe, desto größer der Abstand bis zur nächsten Wiederholung:</p><table><tr><th>Stufe</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Wiederholung nach</td><td>1 Tag</td><td>3 Tagen</td><td>7 Tagen</td><td>14 Tagen</td><td>30 Tagen</td></tr></table><ul><li><b>Aufstieg:</b> Löst man ein Paradigma in der Vollständigen Flexion vollständig ohne „Lösungen“, steigt es eine Stufe auf. Nur diese Übung zählt für das SRS.</li><li><b>Rückfall:</b> Nach „Abbrechen“ oder nach Nutzung von „Lösungen“ fällt das Paradigma auf Stufe 1 zurück. Falsche Eingaben zählen nicht: Sie lassen sich ausbessern, bis alle Formen grün sind. Der bloße Zeitablauf senkt die Stufe nicht.</li><li><b>Termin:</b> Das Datum der nächsten Wiederholung wird nach jeder Übung neu berechnet.</li><li><b>Anzeige:</b> Die aktuelle Stufe steht oben rechts auf der Karte. Ein Klick darauf öffnet das SRS-Info-Fenster. Fällige Paradigmen sind auf der Karte mit „Fällig“ markiert. Über der Bibliothek erscheint außerdem ein roter Button mit Blitzsymbol und der Anzahl der fälligen Paradigmen („fällig“). Ein Klick wählt alle fälligen Paradigmen zum Üben aus.</li><li><b>Ausschalten:</b> Im SRS-Info-Fenster lässt sich die Verwendung des SRS durch Abhaken des Kästchens ausschalten. Dann zeigt die Karte nur „SRS“, Stufen und Fälligkeit bleiben unverändert gespeichert und kehren beim Wiedereinschalten zurück.</li></ul>"], ["8. Speicherung, Sicherung, Datenschutz", "<p>Alles wird nur im Browser auf Ihrem Gerät gespeichert: Paradigmen (samt ignorierten Sandhi-Hinweisen), SRS-Stand, Farbschema, Schriftgröße und -art, Anzeigeschrift (IAST oder Devanāgarī), Devanāgarī-Schrift, eigene Schriften, zuletzt geöffneter Bereich, Eingabehilfe, Einstellung „ṇ &amp; ṣ“, Vokativposition, Anordnung der Personen, Position der IAST-Zeichenpalette, Such-Einstellungen sowie der Auf-/Zuklappzustand der Bibliothek. Werden die Browserdaten gelöscht, gehen sie verloren. Sichern Sie Ihre Paradigmen daher regelmäßig über den Export als .json-Datei.</p><p>Beim Export wählen Sie, ob der SRS-Fortschritt mitgespeichert wird: Für ein persönliches Backup empfiehlt sich das, beim Weitergeben an andere eher nicht.</p><p><b>Datenschutz:</b> Die Schriften sind eingebettet. Es werden keine Daten an Dritte übertragen.</p>"]],
+  "en": [["1. Overview", "<p>The trainer contains no ready-made paradigms: you enter them yourself or import them (section 5). You decide on the classification, the names of its levels and the labels of the tables, to suit your grammar and your teaching. You can also choose the position of the vocative and the order of the persons. Typing in the paradigms is in itself a first learning exercise.</p><h4>Five buttons at the top</h4><p>At the top there are five round buttons: language (DE/EN), script (IAST/देव), information (i), full screen, and light/dark mode. On the start page they are always visible. Inside the app they appear when you move the mouse to the top edge of the screen (on a touchscreen: by tapping). At the same time, an arrow pointing left appears at the top left; it leads back to the start page.</p><ul><li><b>DE/EN:</b> switches the interface language between German and English.</li><li><b>IAST/देव:</b> opens the script menu. There you choose whether forms are displayed in IAST or in Devanāgarī. The stored data remain unchanged, and in the exercises you can answer in either script. Optionally, you can specify your own font for all text in Latin script (interface and IAST). For Devanāgarī, nine fonts are available, and your own font is possible as well. A text sample shows the selected font immediately.</li><li><b>Information (i):</b> project information (version, concept, period of development), technical implementation, fonts, use and compatibility, licence, and this guide.</li></ul><p>Clicking the tile on the start page opens the library with the tabs “Declension” and “Conjugation”.</p>"], ["2. The library (main page)", "<ul><li><b>“+ New”</b> creates a new paradigm (section 3).</li><li><b>Classification:</b> paradigms are arranged in levels of your own choosing, e.g. in declension “Consonant declension → Stems with several forms → <i>at</i>-declension” and in conjugation “Primary conjugation → Present system → Present indicative → 2nd present class”. Clicking a level title expands or collapses that level; “Expand all” and “Collapse all” act on all levels. At first start everything is collapsed; afterwards the last state is kept.</li><li><b>Search:</b> the search field searches titles and nominal stems or verbs, as well as the classification levels. The gear icon in the field lets you choose what is searched, optionally also the notes and the forms themselves. Diacritics are ignored (<i>bhu</i> finds <i>bhū</i>). With “Identify form”, the search shows where an entered form occurs exactly in a paradigm, e.g. <i>phale</i> → “Voc. Sg., Nom./Acc./Voc. Du. of <i>phala-</i>, n.” By default, title, nominal stem or verb, and classification levels are checked.</li><li><b>Display filters:</b> in declension you filter by gender (m., f., n., or — for nouns without gender, namely the personal pronouns of the 1st and 2nd person and the cardinal numbers from 5 to 18). In conjugation you filter by voice (P., Ā., U.). P. (<i>parasmaipada</i>) and Ā. (<i>ātmanepada</i>) are visible by default; U. (<i>ubhayapada</i>) shows only verbs that inflect in both voices. The filters can be combined. If there are hidden paradigms (section 3), the “Hidden” button (crossed-out eye, on a phone only the symbol) appears to the right. When it is active, these paradigms are shown too, marked by the crossed-out eye before the title.</li><li><b>Cards:</b> when you hover over a card (on a touchscreen: tap), “Practice”, view (table icon, shows only this paradigm, always in one column), edit (pencil), duplicate and delete (bin, with confirmation) appear. The copy is called “… (Copy)” and is placed directly after the original.</li><li><b>Sorting mode:</b> the icon with the two vertical arrows (on the left of the toolbar) opens the view “Hierarchical ordering”. There you move levels and paradigms up or down with arrow icons. “Close sorting” saves the order.</li><li><b>Font:</b> A− and A+ decrease or increase the size of the Sanskrit text and the card titles, but not of the controls. The T icon switches IAST between a serif and a sans-serif font.</li><li><b>Selection:</b> the checkboxes on the cards (or “Select all”) bring up “View” (section 5), “Practice” (section 6) and “PDF” (section 5). When paradigms are selected, “+ New” turns into “Delete …”. After a confirmation, the deletion can still be undone. The export arrow is also highlighted (section 5). The selection is kept when you switch between “Declension” and “Conjugation”. The number on each tab shows how many paradigms are selected there. This lets you practise both together (section 6). “View”, “PDF”, export and delete also apply to the whole selection. To the right of “PDF”, the crossed-out eye hides the selected paradigms and the eye shows them again (section 3, “Display in the library”). Hidden paradigms can only be selected when the “Hidden” filter is active. This way you can, for example, import a file with many paradigms, hide everything and then show only what you have already learnt.</li><li><b>Tooltips:</b> icons and buttons show a short explanation when you hover over them, on a touchscreen when you press and hold.</li></ul>"], ["3. Declension: creating a paradigm", "<ul><li><b>Classification:</b> up to 8 levels; the turquoise “+” adds one, “×” removes it.</li></ul><h4>Header data</h4><ul><li><b>Name / title</b> (heading of the card) and <b>nominal stem</b> (e.g. <i>deva-</i>).</li><li><b>Supplement</b> (T icon): additional information on the nominal stem, e.g. a translation. It is written into the nominal stem field as HTML code and can be changed there, for example to set it in italics or in colour.</li><li><b>Gender:</b> m., f., n. or — (for nouns without gender: personal pronouns of the 1st and 2nd person, cardinal numbers from 5 to 18).</li><li><b>Card colour</b> (optional): 5 light background colours.</li><li><b>Notes</b> (optional): mnemonics, irregularities etc., visible in the View and optionally in the PDF.</li><li><b>Display in the library:</b> “Shown” (default) or “Hidden”. Hidden paradigms appear in the library only when the “Hidden” filter is active there, and only then do they count towards due reviews. This lets you set aside, for instance, rare or irregular inflections, paradigms outside your own textbook or forms not yet learnt, without deleting them. For many paradigms at once, the library offers “Hide” and “Show” (section 2).</li></ul><h4>Table</h4><ul><li><b>Vocative:</b> with the gear icon next to the row label “Vocative” you place it after the nominative or at the end after the locative. The choice applies to the editor, the View, the PDF and the search with “Identify form”. In the exercises it applies to the selection of cases before starting, to the back of the flashcards, where all positions of a form are listed (e.g. <i>phale</i>: “Loc. Sg.” and “Nom., Voc., Acc. Du.”), and to Placement and Full inflection. For words without a vocative (e.g. personal pronouns of the 1st and 2nd person) you hide it there. A button below the table shows it again.</li><li><b>Labels:</b> row and column headings can be renamed, also in other languages or scripts, e.g. <i>prathamā vibhaktiḥ</i> instead of “Nominative” or <i>ekavacanam</i> instead of “Singular”. Devanāgarī is automatically displayed slightly larger.</li><li><b>Alternative forms:</b> separate several valid forms with / (with or without spaces), e.g. <i>śucyai/śucaye</i>.</li><li><b>Devanāgarī preview:</b> if Devanāgarī is selected in the script menu, the editor shows a preview in Devanāgarī below each field and below the nominal stem. So you type in IAST and immediately see the Devanāgarī form. Fields that already contain Devanāgarī get no preview.</li></ul><h4>Entering IAST (three options)</h4><ul><li>Your own keyboard layout or software, e.g. <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a> for Windows.</li><li><b>Character palette:</b> the “ā” button opens a movable palette. Its last position is saved.</li><li><b>Layered typing:</b> a character is typed from its parts, from top to bottom: ā = -a, ṭ = t., ṝ = -r., ś = 's, ṅ = .n, ñ = ~n etc. This notation is taken from the “Sanskrit Writer” of the Sanskrit Research Institute, Auroville (<a href=\"https://sri.auroville.org/projects/sanskrit-writer/\" target=\"_blank\" rel=\"noopener\">sri.auroville.org/projects/sanskrit-writer</a>).</li></ul><p>Forms can also be entered in Devanāgarī (Unicode), e.g. with the live mode of <a href=\"https://t-kintaert.github.io/sanstrans/\" target=\"_blank\" rel=\"noopener\">SansTrans</a>. In the editor they stay as entered. In the View, the PDF and the exercises they appear in the script set at the top under IAST/देव: what you type in Devanāgarī can thus also be displayed in IAST.</p><h4>Input help</h4><p>The “Input help” checkbox in the editor toolbar (to the right of “ā”) is active by default and can be switched off there. When you enter a form, it is automatically copied into the fields with the same form (e.g. Instr./Dat./Abl. Du.; details appear when you click or tap “Input help”). If the vocative dual or plural is preceded by the particle of address <i>he</i>, only the word without <i>he</i> is copied into the other fields. In the editor, the View and the PDF <i>he</i> remains; in the exercises it is not shown. In Full inflection the entry counts as correct with or without <i>he</i>.</p><h4>Search &amp; replace</h4><p>This function replaces a sequence of letters in all forms of the paradigm: <i>dev</i> → <i>īśvar</i> turns the paradigm of <i>deva-</i> into that of <i>īśvara-</i>. “Replace all” carries it out. If the two fields contain only <i>ḥ</i> and <i>s</i> (in either direction), “Replace word-finally everywhere” appears as well. It replaces only at the end of a word (e.g. <i>devaḥ</i> → <i>devas</i>, but not the <i>ḥ</i> in <i>duḥkha</i>), but in all declension and conjugation paradigms, including hidden ones. A confirmation first states the number of forms affected; afterwards “Undo” reverses the replacement.</p><h4>ṇ &amp; ṣ</h4><p>If the “ṇ &amp; ṣ” checkbox is checked (default), the app checks the endings for the retroflexion of <i>n</i> (→ <i>ṇ</i>) and <i>s</i> (→ <i>ṣ</i>) according to the <i>nati</i> and RUKI rules. Deviations appear as “sandhi hints” above the table. The affected fields have a yellow border. Each hint can be applied or ignored; nothing is changed automatically. Some exceptions (e.g. <i>puṃsu</i>) are built in.</p><h4>Save</h4><p>“Save” (top right) saves the paradigm. When you edit a saved paradigm, “Save as new paradigm” creates a copy. The original remains unchanged.</p>"], ["4. Conjugation", "<p>The structure largely corresponds to declension (classification, card colour, notes, display in the library, entering IAST, alternative forms, Devanāgarī preview, search &amp; replace, ṇ &amp; ṣ; see section 3). There is no input help; all forms are entered individually. In addition, the editor asks for:</p><ul><li>tense/mood, written out and as an abbreviation (the abbreviation appears in the exercises),</li><li>verb, e.g. verbal root and 3rd sg. pres. ind.,</li><li>present class 1–10 (gaṇa),</li><li>voice: P. (<i>parasmaipada</i>), Ā. (<i>ātmanepada</i>) or U. (<i>ubhayapada</i>),</li><li>order of the persons, via the corresponding buttons in the table header of the editor: “Pāṇinean” (default: 3rd, 2nd, 1st person, i.e. <i>prathama-, madhyama-, uttamapuruṣaḥ</i>) or “Graeco-Lat.” (1st, 2nd, 3rd person). The choice is saved and applies wherever the position of the vocative does (section 3): in the editor, the View, the PDF, the search with “Identify form”, and in the exercises to the selection of persons, the back of the flashcards, Placement and Full inflection.</li></ul>"], ["5. View, PDF, export, import", "<ul><li><b>View:</b> shows the selected paradigms with notes and colours. The “Notes” checkbox at the top right shows or hides the notes; the choice is saved. On wide screens you choose 1 or 2 under “Columns” next to it.</li><li><b>PDF:</b> the default file name is <i>Sanskrit-paradigms_YYYY-MM-DD</i> and can be changed. You also choose whether notes and colours are printed, and whether to print in portrait (paradigms one below the other) or landscape (two side by side).</li><li><b>Export:</b> the arrow icons in the toolbar save all or only the selected paradigms as a .json file. The app asks whether the SRS progress should be included (section 8).</li><li><b>Import:</b> imported paradigms are appended at the end; existing ones remain unchanged.</li></ul>"], ["6. Practice", "<p>“Practice” opens the exercise selection. First you choose “Identify” (find case or person and number for a form) or “Form” (the other way round: find the form for a case or person and number). Each has three types of exercise, roughly from easy to difficult:</p><table><tr><th>Identify</th><th>Form</th></tr><tr><td>Quiz</td><td>Quiz</td></tr><tr><td>Placement</td><td>Flashcards</td></tr><tr><td>Flashcards</td><td>Full inflection</td></tr></table><p>If paradigms from both tabs are selected, the exercise mixes declension and conjugation. Each question follows its own paradigm; in the Quiz the answer options come only from the same area. The filter then shows cases and persons separately.</p><p>Before starting, you can narrow the exercise down with filters (declension: number and case; conjugation: number, person, present class and voice) and set the number of questions.</p><ul><li><b>Placement:</b> you see an empty table and click the cell asked for. In declension this means case and number, in conjugation person and number. In conjugation you also determine the tense or mood; the choice consists of those of the paradigms being practised. If there is only one, it is already preselected. In this way you also memorise the position of the forms in the paradigm.</li><li><b>Full inflection:</b> here you enter the whole paradigm, in four modes: Free (any order), Horizontal (row by row), Vertical (column by column) and Random (the forms must be entered in a given random order). Input works as in the editor (section 3, “Entering IAST”). Wrong forms are marked red, correct ones green. When the paradigm is complete, the next task follows after a short pause. “Solutions” shows the whole paradigm. The task then, however, does not count as solved (section 7).</li><li><b>Alternative forms:</b> in Quiz and Flashcards all variants appear. In Full inflection one of them is sufficient.</li><li><b>Cancel:</b> on a computer via the “Cancel” button at the bottom left or with Esc, on a phone via the × at the top right.</li></ul><h4>Keyboard</h4><p>On a computer, the exercises can be operated with the keyboard as well as with the mouse.</p><ul><li><b>Exercise selection:</b> the arrow keys move through all buttons in turn: exercise types, Filter (when the filter is open, also through its options), number of questions, “Start exercise”, “Identify” and “Form”. Enter on an exercise type starts it at once; on all other buttons Enter activates them. In the field for the number of questions, ↑ and ↓ change the number.</li><li><b>Quiz:</b> select the answer with the arrow keys and confirm with Enter. A second Enter leads to the next question.</li><li><b>Flashcards:</b> Enter turns the card over. After that, the arrow key ← (“Not known”) or → (“Known”) leads directly to the next card.</li><li><b>Result:</b> at the end the app shows the number of correct answers and the percentage. You then start a new round with “Next round” or end the exercise with “Finish”.</li></ul>"], ["7. Repetition system (SRS)", "<p>SRS stands for <i>spaced repetition system</i>. Each paradigm passes through five learning stages according to the Leitner system (Leitner, Sebastian. <i>So lernt man lernen: Angewandte Lernpsychologie – ein Weg zum Erfolg.</i> Freiburg im Breisgau / Basel / Wien: Herder 1972). The higher the stage, the longer the interval until the next review:</p><table><tr><th>Stage</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Review after</td><td>1 day</td><td>3 days</td><td>7 days</td><td>14 days</td><td>30 days</td></tr></table><ul><li><b>Moving up:</b> if a paradigm is completed in Full inflection without “Solutions”, it moves up one stage. Only this exercise counts for the SRS.</li><li><b>Falling back:</b> after “Cancel” or after using “Solutions”, the paradigm falls back to stage 1. Wrong entries do not count: they can be corrected until all forms are green. The mere passing of time does not lower the stage.</li><li><b>Date:</b> the date of the next review is recalculated after each exercise.</li><li><b>Display:</b> the current stage is shown at the top right of the card. Clicking it opens the SRS information window. Paradigms that are due are marked “Due” on the card. In addition, a red button with a lightning icon and the number of due paradigms (“due”) appears above the library. Clicking it selects all due paradigms for practice.</li><li><b>Switching off:</b> in the SRS information window you can switch off the SRS by unchecking the checkbox. The card then shows only “SRS”; stages and due dates remain stored unchanged and return when you switch it on again.</li></ul>"], ["8. Storage, backup, privacy", "<p>Everything is stored only in the browser on your device: paradigms (including ignored sandhi hints), SRS status, colour scheme, font size and type, display script (IAST or Devanāgarī), Devanāgarī font, your own fonts, last opened area, input help, the “ṇ &amp; ṣ” setting, vocative position, order of persons, position of the IAST character palette, search settings, and the expanded/collapsed state of the library. If the browser data are deleted, they are lost. Therefore back up your paradigms regularly via export as a .json file.</p><p>When exporting, you choose whether the SRS progress is included: this is recommended for a personal backup, but less so when passing paradigms on to others.</p><p><b>Privacy:</b> the fonts are embedded. No data are transmitted to third parties.</p>"]]
 };
 // Einfache Auszeichnung in Texten: <i>…</i> wird kursiv dargestellt (Sanskrit-Begriffe)
 const rich = str => {
@@ -17620,6 +17676,13 @@ const TRANSLATIONS = {
     editorVoiceNone: "Nicht angegeben",
     editorColorNotesTitle: "Farbe & Anmerkungen",
     editorNotesPlaceholder: "Annotationen",
+    editorVisibilityTitle: "Anzeige in der Bibliothek",
+    visibilityShown: "Sichtbar",
+    visibilityHidden: "Ausgeblendet",
+    filterHidden: "Ausgeblendete",
+    selHide: "Auswahl ausblenden ({n})",
+    selShow: "Auswahl einblenden ({n})",
+    filterHiddenTitle: "Ausgeblendete Paradigmen anzeigen",
     editorPersonOrderTitle: "Anordnung der Personen",
     editorPersonOrderWestern: "Griech.-Lat.",
     editorPersonOrderIndian: "Pāṇineisch",
@@ -17632,6 +17695,11 @@ const TRANSLATIONS = {
     editorSearchPlaceholder: "Suchen...",
     editorReplacePlaceholder: "Ersetzen...",
     editorReplaceBtnAll: "Alle ersetzen",
+    editorFinalGlobal: "Im Auslaut global ersetzen",
+    editorFinalGlobalTitle: "Ersetzt nur am Wortende, in allen Paradigmen der Deklination und Konjugation",
+    editorFinalGlobalConfirm: "{forms} Formen in {paradigms} Paradigmen werden geändert (nur am Wortende, in Deklination und Konjugation). Fortfahren?",
+    editorFinalGlobalNone: "Keine Form gefunden, die so endet.",
+    editorFinalGlobalUndo: "Rückgängig",
     sandhiLabel: "ṇ & ṣ",
     sandhiTitle: "Prüfung von ṇ und ṣ (nati und RUKI) ein- und ausschalten",
     sandhiInfoTitle: "ṇ & ṣ – Sandhi-Prüfung",
@@ -17676,7 +17744,7 @@ const TRANSLATIONS = {
     reviewTitle: "Ansicht",
     reviewCounter: "{selected} / {total} Paradigmen gewählt",
     infoProjTitle: "Projektinformationen",
-    infoVer: "Version: Sanskrit-Morphologietrainer 3.17.2",
+    infoVer: "Version: Sanskrit-Morphologietrainer 3.20.2",
     infoConc: "Konzeption",
     infoDept: "Institut für Südasien-, Tibet- und Buddhismuskunde [ISTB]",
     infoUni: "Universität Wien",
@@ -17904,6 +17972,13 @@ const TRANSLATIONS = {
     editorVoiceNone: "Not specified",
     editorColorNotesTitle: "Colour & annotations",
     editorNotesPlaceholder: "Annotations",
+    editorVisibilityTitle: "Display in the library",
+    visibilityShown: "Shown",
+    visibilityHidden: "Hidden",
+    filterHidden: "Hidden",
+    selHide: "Hide selection ({n})",
+    selShow: "Show selection ({n})",
+    filterHiddenTitle: "Show hidden paradigms",
     editorPersonOrderTitle: "Arrangement of persons",
     editorPersonOrderWestern: "Graeco-Lat.",
     editorPersonOrderIndian: "Pāṇinean",
@@ -17916,6 +17991,11 @@ const TRANSLATIONS = {
     editorSearchPlaceholder: "Search...",
     editorReplacePlaceholder: "Replace...",
     editorReplaceBtnAll: "Replace all",
+    editorFinalGlobal: "Replace word-finally everywhere",
+    editorFinalGlobalTitle: "Replaces only at the end of a word, in all declension and conjugation paradigms",
+    editorFinalGlobalConfirm: "{forms} forms in {paradigms} paradigms will be changed (only at the end of a word, in declension and conjugation). Continue?",
+    editorFinalGlobalNone: "No form ending this way was found.",
+    editorFinalGlobalUndo: "Undo",
     sandhiLabel: "ṇ & ṣ",
     sandhiTitle: "Switch the ṇ and ṣ check (nati and RUKI) on or off",
     sandhiInfoTitle: "ṇ & ṣ – sandhi check",
@@ -17974,7 +18054,7 @@ const TRANSLATIONS = {
     reviewTitle: "View",
     reviewCounter: "{selected} / {total} paradigms selected",
     infoProjTitle: "Project information",
-    infoVer: "Version: Sanskrit Morphology Trainer 3.17.2",
+    infoVer: "Version: Sanskrit Morphology Trainer 3.20.2",
     infoConc: "Conception",
     infoDept: "Institute for South Asian, Tibetan and Buddhist Studies [ISTB]",
     infoUni: "University of Vienna, Austria",
@@ -18355,7 +18435,7 @@ function Sorter({
     };
     items.forEach(p => {
       let current = root;
-      (p.categories || []).forEach(cat => {
+      cleanCats(p.categories).forEach(cat => {
         if (!current.children[cat]) current.children[cat] = {
           children: {},
           items: []
@@ -18777,6 +18857,7 @@ function App() {
           item.categories = [item.level1 || 'Unkategorisiert', item.level2 || 'Allgemein'].filter(x => x);
           item.title = item.level3 || item.level2 || 'Ohne Titel';
         }
+        item.categories = cleanCats(item.categories); // leere Ebenen entfernen
         return item;
       });
       setParadigms(parsed);
@@ -18875,6 +18956,7 @@ function App() {
             }
             return {
               ...p,
+              categories: cleanCats(p.categories),
               id: timestamp + idx
             };
           });
@@ -19335,7 +19417,7 @@ function App() {
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowReviewModal(true),
     className: "bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm flex items-center gap-1 active:scale-95"
-  }, /*#__PURE__*/React.createElement(Eye, {
+  }, /*#__PURE__*/React.createElement(TableIcon, {
     size: 14
   }), " ", t('viewBtn', settings?.language)), /*#__PURE__*/React.createElement("button", {
     onClick: startTrainer,
@@ -19347,7 +19429,53 @@ function App() {
     className: "bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm flex items-center gap-1 active:scale-95"
   }, /*#__PURE__*/React.createElement(FileText, {
     size: 14
-  }), " ", t('pdfBtn', settings?.language))), /*#__PURE__*/React.createElement("button", {
+  }), " ", t('pdfBtn', settings?.language)), (() => {
+    const selIds = new Set(selectedParadigms.map(sp => sp.id));
+    const nVisible = paradigms.filter(x => selIds.has(x.id) && !x.hidden).length;
+    const nHidden = paradigms.filter(x => selIds.has(x.id) && x.hidden).length;
+    const setHidden = h => {
+      setParadigms(paradigms.map(x => {
+        if (!selIds.has(x.id)) return x;
+        if (h) return {
+          ...x,
+          hidden: true
+        };
+        const {
+          hidden,
+          ...rest
+        } = x;
+        return rest;
+      }));
+      // Ausgeblendete verschwinden bei ausgeschaltetem Filter aus der Bibliothek, daher aus der Auswahl nehmen
+      if (h && !tCfg.showHidden) setSelectedParadigms([]);else setSelectedParadigms(prev => prev.map(sp => {
+        if (h) return {
+          ...sp,
+          hidden: true
+        };
+        const {
+          hidden,
+          ...rest
+        } = sp;
+        return rest;
+      }));
+    };
+    const cls = 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-300 p-1.5 rounded-lg shadow-sm flex items-center active:scale-95 disabled:opacity-30 disabled:cursor-default';
+    return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+      onClick: () => setHidden(true),
+      disabled: nVisible === 0,
+      title: t('selHide', settings?.language).replace('{n}', nVisible),
+      className: cls
+    }, /*#__PURE__*/React.createElement(EyeOff, {
+      size: 14
+    })), /*#__PURE__*/React.createElement("button", {
+      onClick: () => setHidden(false),
+      disabled: nHidden === 0,
+      title: t('selShow', settings?.language).replace('{n}', nHidden),
+      className: cls
+    }, /*#__PURE__*/React.createElement(Eye, {
+      size: 14
+    })));
+  })()), /*#__PURE__*/React.createElement("button", {
     onClick: () => handleExport(selectedParadigms.length > 0),
     className: `p-1.5 min-[420px]:p-2 rounded-lg transition-all border-2 flex items-center justify-center ${selectedParadigms.length > 0 ? 'border-teal-500 text-teal-600 bg-teal-50/50 dark:bg-teal-900/20 shadow-sm' : 'border-transparent hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500'}`,
     style: {
@@ -19533,8 +19661,13 @@ function App() {
     settings: settings
   }), view === 'editor' && /*#__PURE__*/React.createElement(ParadigmEditor, {
     paradigms: paradigms,
+    setParadigms: setParadigms,
     paradigm: currentParadigm,
-    onSave: p => {
+    onSave: p0 => {
+      const p = {
+        ...p0,
+        categories: cleanCats(p0.categories)
+      };
       const {
         copyOfId,
         ...clean
@@ -19789,7 +19922,7 @@ function App() {
   }, t('infoBtnClose', settings?.language)))))));
 }
 // Formbestimmung: findet Zellen, deren Form (eine der Varianten, getrennt durch /) genau dem Suchtext entspricht
-const cleanForm = x => cmpN(x).replace(/^he\s+/, '');
+const cleanForm = x => cmpF(x);
 const exactFormMatches = (p, query) => {
   const qf = cleanForm(query);
   if (!qf) return [];
@@ -19872,7 +20005,9 @@ function Library({
   useEffect(() => {
     localStorage.setItem('sanskrit_library_expanded', JSON.stringify([...expandedPaths]));
   }, [expandedPaths]);
-  const dueParadigms = useMemo(() => paradigms.filter(p => p.srs?.nextReview && new Date(p.srs.nextReview) <= new Date()), [paradigms]);
+  const dueParadigms = useMemo(() => paradigms.filter(p => (!p.hidden || tCfg.showHidden) && p.srs?.nextReview && new Date(p.srs.nextReview) <= new Date()), [paradigms, tCfg.showHidden]);
+  // Gibt es ausgeblendete Paradigmen? Nur dann erscheint der Filterknopf „Ausgeblendete“
+  const anyHidden = paradigms.some(p => p.hidden);
   const selectDue = () => {
     onToggleAll(paradigms, false); // Zuerst alles abwählen
     dueParadigms.forEach(p => onToggleSelect(p));
@@ -19882,6 +20017,8 @@ function Library({
     const norm = x => cmpN((x || '').replace(/<[^>]*>/g, '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const q = norm(searchQuery).trim();
     return paradigms.filter(p => {
+      // Ausgeblendete Paradigmen erscheinen nur bei aktivem Filterknopf „Ausgeblendete“
+      if (p.hidden && !tCfg.showHidden) return false;
       if (q) {
         const hit = searchOpts.title && norm(p.title).includes(q) || searchOpts.stem && norm(p.stem).includes(q) || searchOpts.levels && (p.categories || []).some(c => norm(c).includes(q)) || searchOpts.forms && (p.grid || []).some(row => (row || []).some(cell => norm(cell).includes(q))) || searchOpts.notes && norm(p.notes).includes(q) || searchOpts.parse && exactFormMatches(p, searchQuery).length > 0;
         if (!hit) return false;
@@ -19900,7 +20037,7 @@ function Library({
         return isSelectedVoice;
       }
     });
-  }, [paradigms, activeTab, tCfg.genders, tCfg.voices, tCfg.showUbhayapada, searchQuery, searchOpts]);
+  }, [paradigms, activeTab, tCfg.genders, tCfg.voices, tCfg.showUbhayapada, tCfg.showHidden, searchQuery, searchOpts]);
   const relevantItems = useMemo(() => {
     let items = [...filtered];
     if (sortMode === 'progress') items.sort((a, b) => (a.srs?.box || 0) - (b.srs?.box || 0));else if (sortMode === 'date') items.sort((a, b) => new Date(b.srs?.lastReview || 0) - new Date(a.srs?.lastReview || 0));
@@ -19922,7 +20059,7 @@ function Library({
     };
     filtered.forEach(p => {
       let current = root;
-      (p.categories || []).forEach(cat => {
+      cleanCats(p.categories).forEach(cat => {
         if (!current.children[cat]) current.children[cat] = {
           children: {},
           items: []
@@ -20080,7 +20217,11 @@ function Library({
           className: "min-w-0"
         }, /*#__PURE__*/React.createElement("h4", {
           className: "font-bold text-base truncate"
-        }, p.title || 'Ohne Titel'), /*#__PURE__*/React.createElement("div", {
+        }, p.hidden && /*#__PURE__*/React.createElement(EyeOff, {
+          size: 13,
+          className: "inline-block mr-1 -mt-0.5 text-stone-400",
+          title: t('visibilityHidden', settings?.language)
+        }), p.title || 'Ohne Titel'), /*#__PURE__*/React.createElement("div", {
           className: "flex items-center gap-2 text-stone-600 dark:text-stone-400 text-sm truncate mt-1"
         }, /*#__PURE__*/React.createElement("span", {
           className: `truncate ${iastFontClass} font-normal text-base text-stone-400`
@@ -20122,7 +20263,7 @@ function Library({
           },
           className: "p-2 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:bg-white/50 dark:hover:bg-stone-800 rounded-lg",
           title: t('cardViewTitle', settings?.language)
-        }, /*#__PURE__*/React.createElement(Eye, {
+        }, /*#__PURE__*/React.createElement(TableIcon, {
           size: 16
         })), /*#__PURE__*/React.createElement("button", {
           onClick: e => {
@@ -20322,7 +20463,19 @@ function Library({
     })),
     className: `px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-bold transition-all flex-shrink-0 border ${tCfg.showUbhayapada ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 shadow-sm border-amber-200' : 'border-transparent text-stone-500 hover:bg-stone-200 dark:hover:bg-stone-800'}`,
     title: "Ubhayapada"
-  }, "U."))), /*#__PURE__*/React.createElement("span", {
+  }, "U.")), anyHidden && /*#__PURE__*/React.createElement("button", {
+    onClick: () => setTCfg(prev => ({
+      ...prev,
+      showHidden: !prev.showHidden
+    })),
+    "aria-pressed": !!tCfg.showHidden,
+    title: t('filterHiddenTitle', settings?.language),
+    className: `flex items-center gap-1 px-2 py-1 rounded-md text-[10px] sm:text-xs font-bold transition-all flex-shrink-0 border-l border-stone-200 dark:border-stone-800 ml-0.5 ${tCfg.showHidden ? 'bg-teal-600 text-white shadow-sm' : 'text-stone-500 hover:bg-stone-200 dark:hover:bg-stone-800'}`
+  }, /*#__PURE__*/React.createElement(EyeOff, {
+    size: 13
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "hidden sm:inline"
+  }, t('filterHidden', settings?.language)))), /*#__PURE__*/React.createElement("span", {
     className: "sm:hidden text-[10px] text-stone-400 font-mono uppercase tracking-widest leading-9 pl-1"
   }, filtered.filter(id => selectedIds.includes(id.id || id)).length, " / ", filtered.length)), /*#__PURE__*/React.createElement("span", {
     className: "hidden sm:inline-block text-[10px] text-stone-400 font-mono uppercase tracking-widest w-20 text-right sm:leading-9"
@@ -20330,6 +20483,7 @@ function Library({
 }
 function ParadigmEditor({
   paradigms,
+  setParadigms,
   paradigm,
   onSave,
   onSaveAsNew,
@@ -20354,6 +20508,8 @@ function ParadigmEditor({
     [showVoc, setShowVoc] = useState(false),
     [findStr, setFindStr] = useState(''),
     [repStr, setRepStr] = useState('');
+  // Rückgängig für die globale Auslaut-Ersetzung ḥ ↔ s (Stand vorher: alle Paradigmen und Editorinhalt)
+  const [globalUndo, setGlobalUndo] = useState(null);
   const [showSandhiInfo, setShowSandhiInfo] = useState(false),
     [showSandhiList, setShowSandhiList] = useState(false);
   const allCats = [...new Set((paradigms || []).filter(p => p.type === data.type).flatMap(p => p.categories || []))].filter(Boolean).sort((a, b) => a.localeCompare(b));
@@ -20647,7 +20803,77 @@ function ParadigmEditor({
       setShowSandhiList(true);
     },
     className: "bg-stone-100 dark:bg-stone-800 hover:bg-teal-500 hover:text-white text-stone-500 text-[10px] font-bold px-2 py-1 rounded transition-all"
-  }, t('editorReplaceBtnAll', settings?.language)))), sandhiOn && (sandhiGroups.length > 0 || (data.sandhiIgnore || []).length > 0) && /*#__PURE__*/React.createElement("div", {
+  }, t('editorReplaceBtnAll', settings?.language)), (() => {
+    // Nur bei ḥ → s bzw. s → ḥ: Ersetzung im Auslaut (Wortende) in allen Paradigmen beider Bereiche
+    const F = applyIASTShortcuts(findStr || ''),
+      Rp = applyIASTShortcuts(repStr || '');
+    if (!(F === 'ḥ' && Rp === 's' || F === 's' && Rp === 'ḥ')) return null;
+    if (globalUndo && globalUndo.key === F + '>' + Rp) {
+      return /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        onClick: () => {
+          setParadigms(globalUndo.paradigms);
+          setData(globalUndo.data);
+          setGlobalUndo(null);
+        },
+        className: "bg-amber-100 dark:bg-amber-900/40 hover:bg-amber-500 hover:text-white text-amber-700 dark:text-amber-300 text-[10px] font-bold px-2 py-1 rounded transition-all whitespace-nowrap"
+      }, t('editorFinalGlobalUndo', settings?.language));
+    }
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      title: t('editorFinalGlobalTitle', settings?.language),
+      onClick: () => {
+        const re = new RegExp(F + '(?=$|[\\s/])', 'g');
+        const fixCell = cell => {
+          if (!cell) return cell;
+          if (hasDeva(cell)) {
+            const iast = morphScript(cell, 'iast'),
+              out = iast.replace(re, Rp);
+            return out === iast ? cell : morphScript(out, 'deva');
+          }
+          return cell.replace(re, Rp);
+        };
+        let forms = 0;
+        const touched = new Set();
+        const fixGrid = (grid, id) => grid.map(row => row.map(cell => {
+          const n = fixCell(cell);
+          if (n !== cell) {
+            forms++;
+            touched.add(id);
+          }
+          return n;
+        }));
+        // Zählen über die gespeicherten Paradigmen (das gerade bearbeitete wird durch den Editorinhalt ersetzt)
+        const others = paradigms.filter(x => x.id !== data.id);
+        const newOthers = others.map(x => ({
+          ...x,
+          grid: fixGrid(x.grid || [], x.id)
+        }));
+        const newGrid = fixGrid(data.grid, data.id || 'current');
+        if (forms === 0) {
+          alert(t('editorFinalGlobalNone', settings?.language));
+          return;
+        }
+        if (!window.confirm(t('editorFinalGlobalConfirm', settings?.language).replace('{forms}', forms).replace('{paradigms}', touched.size))) return;
+        setGlobalUndo({
+          key: F + '>' + Rp,
+          paradigms,
+          data
+        });
+        const newData = {
+          ...data,
+          grid: newGrid
+        };
+        setData(newData);
+        // Gespeicherte Paradigmen: alle anderen ersetzt; das bearbeitete übernimmt den neuen Editorinhalt erst beim Speichern
+        setParadigms(paradigms.map(x => x.id === data.id ? {
+          ...x,
+          grid: fixGrid(x.grid || [], x.id)
+        } : newOthers.find(o => o.id === x.id) || x));
+      },
+      className: "bg-stone-100 dark:bg-stone-800 hover:bg-teal-500 hover:text-white text-stone-500 text-[10px] font-bold px-2 py-1 rounded transition-all whitespace-nowrap"
+    }, t('editorFinalGlobal', settings?.language));
+  })())), sandhiOn && (sandhiGroups.length > 0 || (data.sandhiIgnore || []).length > 0) && /*#__PURE__*/React.createElement("div", {
     className: "ml-0 sm:ml-9 flex flex-col gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-3"
@@ -20830,7 +21056,7 @@ function ParadigmEditor({
       }
     },
     className: `w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-800 rounded-lg p-3 pr-6 mt-1 text-lg font-normal outline-none focus:border-teal-500 ${iastFontClass}`
-  }), settings.script === 'deva' && data.stem && /*#__PURE__*/React.createElement("div", {
+  }), settings.script === 'deva' && data.stem && !hasDeva(data.stem) && /*#__PURE__*/React.createElement("div", {
     title: t('devaPreviewTitle', settings?.language),
     className: `text-sm text-stone-400 mt-0.5 not-italic ${iastFontClass}`
   }, dvStem(data.stem))), isD ? /*#__PURE__*/React.createElement("div", {
@@ -20897,7 +21123,35 @@ function ParadigmEditor({
     }),
     className: `w-10 py-2 rounded-lg border font-bold text-xs transition-all ${data.metadata?.isUbhayapada ? 'bg-amber-500 border-amber-500 text-stone-900 shadow-md' : 'bg-white dark:bg-stone-900 border-stone-300 text-stone-400'}`,
     title: "Ubhayapada"
-  }, "U.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+  }, "U.")))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-3"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-stone-500 text-[10px] font-bold uppercase tracking-wide"
+  }, t('editorVisibilityTitle', settings?.language)), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 p-0.5 bg-stone-200 dark:bg-stone-800 rounded-lg"
+  }, [false, true].map(h => {
+    const active = !!data.hidden === h;
+    return /*#__PURE__*/React.createElement("button", {
+      key: String(h),
+      type: "button",
+      "aria-pressed": active,
+      onClick: () => {
+        const {
+          hidden,
+          ...rest
+        } = data;
+        setData(h ? {
+          ...rest,
+          hidden: true
+        } : rest);
+      },
+      className: `flex items-center justify-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-all ${active ? 'bg-teal-600 text-white shadow-sm' : 'text-stone-500 dark:text-stone-400 hover:text-teal-600'}`
+    }, h ? /*#__PURE__*/React.createElement(EyeOff, {
+      size: 13
+    }) : /*#__PURE__*/React.createElement(Eye, {
+      size: 13
+    }), t(h ? 'visibilityHidden' : 'visibilityShown', settings?.language));
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "text-stone-500 text-[10px] font-bold uppercase tracking-wide"
   }, t('editorColorNotesTitle', settings?.language)), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col gap-3 mt-1 p-1 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-100 dark:border-stone-800"
@@ -21038,7 +21292,7 @@ function ParadigmEditor({
     },
     onChange: e => upCell(ri, ci, e.target.value.toLowerCase()),
     className: `w-full bg-white dark:bg-stone-900 border ${sandhiCells.has(ri + '-' + ci) ? 'border-amber-400 dark:border-amber-500' : 'border-stone-300 dark:border-stone-800'} rounded-lg p-3 outline-none text-center shadow-inner text-stone-900 dark:text-white focus:border-teal-500 ${iastFontClass}`
-  }), settings.script === 'deva' && data.grid[ri][ci] && /*#__PURE__*/React.createElement("div", {
+  }), settings.script === 'deva' && data.grid[ri][ci] && !hasDeva(data.grid[ri][ci]) && /*#__PURE__*/React.createElement("div", {
     title: t('devaPreviewTitle', settings?.language),
     className: `text-xs text-stone-400 text-center mt-0.5 not-italic ${iastFontClass}`
   }, dv(data.grid[ri][ci]))))))))), isD && data.hideVocative && /*#__PURE__*/React.createElement("div", {
@@ -21260,7 +21514,7 @@ function Trainer({
               // Gaṇa (Klasse) explizit mitgeben (suche nach diesem exakten kommentar)
               // Daten für Formenbestimmung erweitern (suche nach diesem exakten kommentar)
               currentPool.push({
-                val: pa.grid[r][c],
+                val: noHe(pa.grid[r][c]),
                 pName: pa.title,
                 stem: pa.stem,
                 r,
@@ -21287,11 +21541,11 @@ function Trainer({
     let colLabel = sL(settings.labels[rPick.type].shortCols[rPick.c], settings?.language).replace(/\.([^\s])/g, '. $1');
     let correctLabel = `${rowLabel} ${colLabel}`;
     if (tCfg.quizType === 'wordToLabel') {
-      const targetVal = cmpN(rPick.val);
+      const targetVal = cmpF(rPick.val);
       let validLabelsForThisWord = [];
       let riArr = rPick.type === 'declension' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2];
       riArr.forEach(r => [0, 1, 2].forEach(c => {
-        if (cmpN(rPick.fullParadigm.grid[r][c]) === targetVal) {
+        if (cmpF(rPick.fullParadigm.grid[r][c]) === targetVal) {
           // Leerzeichen-Polizei für valide Labels (suche nach diesem exakten kommentar)
           let rL = sL(settings.labels[rPick.type].shortRows[r], settings?.language).replace(/\.([^\s])/g, '. $1');
           let cL = sL(settings.labels[rPick.type].shortCols[c], settings?.language).replace(/\.([^\s])/g, '. $1');
@@ -21336,14 +21590,14 @@ function Trainer({
         row.forEach((cell, ci) => {
           // Nur Zellen nehmen, die in tCfg.rows UND tCfg.nums erlaubt sind
           if (rowsOf(rPick.type).includes(ri) && tCfg.nums.includes(ci) && cell && cell.trim() !== "") {
-            validForms.push(cell);
+            validForms.push(noHe(cell));
           }
         });
       });
-      const flatParadigm = validForms.filter(v => cmpN(v) !== cmpN(rPick.val));
+      const flatParadigm = validForms.filter(v => cmpF(v) !== cmpF(rPick.val));
       let distractors = shuffleArray([...new Set(flatParadigm)]).slice(0, 3);
       if (distractors.length < 3) {
-        const globalBackup = shuffled.filter(x => x.type === rPick.type).flatMap(pa => pa.grid.flat()).filter(v => v && v.trim() !== "" && cmpN(v) !== cmpN(rPick.val));
+        const globalBackup = shuffled.filter(x => x.type === rPick.type).flatMap(pa => pa.grid.flat().map(noHe)).filter(v => v && v.trim() !== "" && cmpF(v) !== cmpF(rPick.val));
         const uniqueGlobal = [...new Set(globalBackup)];
         while (distractors.length < 3 && uniqueGlobal.length > 0) {
           const add = uniqueGlobal.sort(() => 0.5 - Math.random())[0];
@@ -21570,8 +21824,8 @@ function Trainer({
       [0, 1, 2].forEach(ci => {
         if (!fCfg.nums.includes(ci) || !p.grid[ri][ci] || p.grid[ri][ci].trim() === '') return;
         tCells++;
-        const uVal = cmpN(inputs[ri]?.[ci] || '');
-        const solutions = p.grid[ri][ci].split('/').map(s => cmpN(s));
+        const uVal = cmpF(inputs[ri]?.[ci] || '');
+        const solutions = p.grid[ri][ci].split('/').map(s => cmpF(s));
         if (solutions.includes(uVal)) cCount++;
       });
     });
@@ -21585,7 +21839,7 @@ function Trainer({
     setSessionResults(updatedResults);
     setRes(p.grid.map((row, r) => row.map((cv, c) => {
       if (!rIdx.includes(r) || !cv || cv.trim() === '' || !fCfg.nums.includes(c)) return true;
-      return cv.split('/').map(s => cmpN(s)).includes(cmpN(inputs[r]?.[c] || ''));
+      return cv.split('/').map(s => cmpF(s)).includes(cmpF(inputs[r]?.[c] || ''));
     })));
     setTimeout(() => {
       const nextIdx = fIdx + 1;
@@ -21607,7 +21861,7 @@ function Trainer({
 
     // 1. Grid-Prüfung (Person/Numerus)
     const pa = qQuest.cell.fullParadigm;
-    const normalize = str => str ? cmpN(str).normalize("NFC").replace(/\s/g, '').split('/').sort().join('/') : "";
+    const normalize = str => str ? cmpF(str).normalize("NFC").replace(/\s/g, '').split('/').sort().join('/') : "";
     const targetNormalized = normalize(qQuest.cell.val);
     const visibleSolutions = [];
     pa.grid.forEach((r, ri) => r.forEach((c, ci) => {
@@ -21640,8 +21894,8 @@ function Trainer({
     // Wir behalten nur die "touched"-Markierung für Felder, die JETZT schon korrekt sind
     rIdx.forEach(ri => {
       [0, 1, 2].forEach(ci => {
-        const val = cmpN(inputs[ri]?.[ci] || '');
-        const solutions = (p.grid[ri][ci] || '').split('/').map(s => cmpN(s));
+        const val = cmpF(inputs[ri]?.[ci] || '');
+        const solutions = (p.grid[ri][ci] || '').split('/').map(s => cmpF(s));
         // Ein Feld bleibt nur "touched" (grün), wenn die aktuelle Eingabe in den Lösungen existiert
         if (touched[`${ri}-${ci}`] && solutions.includes(val)) {
           newTouched[`${ri}-${ci}`] = true;
@@ -21649,7 +21903,7 @@ function Trainer({
       });
     });
     setTouched(newTouched);
-    setInputs(p.grid.map(row => row.map(cell => dv(cell))));
+    setInputs(p.grid.map(row => row.map(cell => dv(noHe(cell)))));
     setHelped(true);
   };
   const handleRestart = useCallback(() => {
@@ -22212,10 +22466,10 @@ function Trainer({
     const dis = !fCfg.nums.includes(ci) || isRowHidden || !p.grid[ri][ci] || p.grid[ri][ci].trim() === '';
     const uVal = inputs[ri] && inputs[ri][ci] || '';
     const isActive = fCfg.mode !== 'any' && sequence[seqIdx]?.r === ri && sequence[seqIdx]?.c === ci;
-    const cellSolutions = (p.grid[ri][ci] || '').split('/').map(v => cmpN(v));
-    const uValLower = cmpN(uVal);
+    const cellSolutions = (p.grid[ri][ci] || '').split('/').map(v => cmpF(v));
+    const uValLower = cmpF(uVal);
     // Korrekt wenn: eingegebene Variante stimmt ODER das Feld exakt den Lösungstext enthält
-    const isCorrect = cellSolutions.includes(uValLower) || uValLower === cmpN(p.grid[ri][ci] || '');
+    const isCorrect = cellSolutions.includes(uValLower) || uValLower === cmpF(p.grid[ri][ci] || '');
     const isManualCorrect = touched[`${ri}-${ci}`] && isCorrect;
     return /*#__PURE__*/React.createElement("td", {
       key: ci,
@@ -22251,7 +22505,7 @@ function Trainer({
             ...prev,
             [`${ri}-${ci}`]: true
           }));
-          const isCorr = cellSolutions.includes(cmpN(val));
+          const isCorr = cellSolutions.includes(cmpF(val));
 
           // 1. Logik für geführte Modi (hor, ver, ran)
           if (isCorr && fCfg.mode !== 'any') {
@@ -22262,7 +22516,7 @@ function Trainer({
             const allDone = rIdx.every(r => [0, 1, 2].every(c => {
               if (!fCfg.nums.includes(c) || !p.grid[r][c] || p.grid[r][c].trim() === '') return true;
               const currentVal = r === ri && c === ci ? val.trim() : (ni[r]?.[c] || '').trim();
-              return p.grid[r][c].split('/').map(s => cmpN(s)).includes(cmpN(currentVal));
+              return p.grid[r][c].split('/').map(s => cmpF(s)).includes(cmpF(currentVal));
             }));
             if (allDone) setTimeout(() => valFull(), 500);
           }
@@ -22352,7 +22606,7 @@ function Trainer({
         const isCellFunctional = isRowVisible && isColVisible;
         const key = `${ri}-${ci}`;
         const isSelected = !!pSel[key];
-        const normalize = str => str ? cmpN(str).normalize("NFC").replace(/\s/g, '').split('/').sort().join('/') : "";
+        const normalize = str => str ? cmpF(str).normalize("NFC").replace(/\s/g, '').split('/').sort().join('/') : "";
         const isSolution = pa.grid[ri][ci] && normalize(pa.grid[ri][ci]) === normalize(qQuest.cell.val) && isRowVisible && isColVisible;
         let btnClass = "bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600";
         if (selOpt) {
@@ -22407,12 +22661,12 @@ function Trainer({
   }, t('trainerLabelSolution', settings?.language)), /*#__PURE__*/React.createElement("div", {
     className: `text-2xl sm:text-3xl text-center leading-relaxed ${iastFontClass}`
   }, tCfg.quizType === 'wordToLabel' ? (() => {
-    const target = cmpN(qQuest.cell.val);
+    const target = cmpF(qQuest.cell.val);
     const groups = {};
     qQuest.cell.fullParadigm.grid.forEach((r, ri) => r.forEach((c, ci) => {
       // Versteckten Vokativ (hideVocative) hier genauso ausschließen wie in der Formenbestimmung (suche nach diesem exakten kommentar)
       const isHiddenVoc = qQuest.cell.fullParadigm.type === 'declension' && qQuest.cell.fullParadigm.hideVocative && ri === 7;
-      if (!isHiddenVoc && cmpN(c) === target) {
+      if (!isHiddenVoc && cmpF(c) === target) {
         if (!groups[ci]) groups[ci] = [];
         groups[ci].push(ri);
       }
@@ -22666,7 +22920,7 @@ const ReviewModal = ({
     className: "p-6 border-b border-stone-100 dark:border-stone-800 flex justify-between items-center bg-stone-50 dark:bg-stone-900/50"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     className: "text-xl font-bold flex items-center gap-2 text-teal-600"
-  }, /*#__PURE__*/React.createElement(Eye, {
+  }, /*#__PURE__*/React.createElement(TableIcon, {
     size: 24
   }), " ", t('reviewTitle', settings?.language)), !single && /*#__PURE__*/React.createElement("p", {
     className: "text-[10px] text-stone-400 uppercase font-bold tracking-widest"
