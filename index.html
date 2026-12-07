@@ -1,5 +1,5 @@
 <!--
-SANSKRIT-MORPHOLOGIETRAINER 3.20.2
+SANSKRIT-MORPHOLOGIETRAINER 3.20.3
 Konzeption: Thomas Kintaert (Institut für Südasien-, Tibet- und Buddhismuskunde [ISTB], Universität Wien)
 Erstellungszeitraum: Jänner – Dezember 2026
 
@@ -1066,12 +1066,12 @@ video {
   width: 8rem;
 } .w-4 {
   width: 1rem;
+} .w-40 {
+  width: 10rem;
 } .w-5 {
   width: 1.25rem;
 } .w-6 {
   width: 1.5rem;
-} .w-60 {
-  width: 15rem;
 } .w-64 {
   width: 16rem;
 } .w-7 {
@@ -6555,6 +6555,11 @@ video {
 
   .group:hover .lg\:group-hover\:opacity-100 {
     opacity: 1;
+  }
+} @media (min-width: 1100px) {
+
+  .min-\[1100px\]\:inline {
+    display: inline;
   }
 }</style>
     <!-- Bibliothek für Bild-basierten PDF-Export -->
@@ -17744,7 +17749,7 @@ const TRANSLATIONS = {
     reviewTitle: "Ansicht",
     reviewCounter: "{selected} / {total} Paradigmen gewählt",
     infoProjTitle: "Projektinformationen",
-    infoVer: "Version: Sanskrit-Morphologietrainer 3.20.2",
+    infoVer: "Version: Sanskrit-Morphologietrainer 3.20.3",
     infoConc: "Konzeption",
     infoDept: "Institut für Südasien-, Tibet- und Buddhismuskunde [ISTB]",
     infoUni: "Universität Wien",
@@ -18054,7 +18059,7 @@ const TRANSLATIONS = {
     reviewTitle: "View",
     reviewCounter: "{selected} / {total} paradigms selected",
     infoProjTitle: "Project information",
-    infoVer: "Version: Sanskrit Morphology Trainer 3.20.2",
+    infoVer: "Version: Sanskrit Morphology Trainer 3.20.3",
     infoConc: "Conception",
     infoDept: "Institute for South Asian, Tibetan and Buddhist Studies [ISTB]",
     infoUni: "University of Vienna, Austria",
@@ -20311,7 +20316,7 @@ function Library({
     value: searchQuery,
     onChange: e => setSearchQuery(e.target.value),
     placeholder: t(activeTab === 'declension' ? 'searchPlaceholder' : 'searchPlaceholderVerb', settings?.language),
-    className: `bg-transparent outline-none text-sm font-bold ${mobile ? 'w-full min-w-0' : 'w-60'} text-stone-700 dark:text-stone-200 placeholder-stone-400`
+    className: `bg-transparent outline-none text-sm font-bold ${mobile ? 'w-full min-w-0' : 'w-40'} text-stone-700 dark:text-stone-200 placeholder-stone-400`
   }), searchQuery && /*#__PURE__*/React.createElement("button", {
     onClick: () => setSearchQuery(''),
     className: "text-stone-400 hover:text-teal-600 text-sm leading-none",
@@ -20474,7 +20479,7 @@ function Library({
   }, /*#__PURE__*/React.createElement(EyeOff, {
     size: 13
   }), /*#__PURE__*/React.createElement("span", {
-    className: "hidden sm:inline"
+    className: "hidden min-[1100px]:inline"
   }, t('filterHidden', settings?.language)))), /*#__PURE__*/React.createElement("span", {
     className: "sm:hidden text-[10px] text-stone-400 font-mono uppercase tracking-widest leading-9 pl-1"
   }, filtered.filter(id => selectedIds.includes(id.id || id)).length, " / ", filtered.length)), /*#__PURE__*/React.createElement("span", {
