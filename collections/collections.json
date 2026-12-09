@@ -1,8 +1,8 @@
 {
   "ruppel-2017": {
-    "filename": "ruppel_2017.json",
-    "name_de": "Sanskrit-Deklination und -Konjugation nach Ruppel 2017",
-    "name_en": "Sanskrit declension and conjugation after Ruppel 2017",
+    "filename": "ruppel_2017_EN.json",
+    "name_de": "Sanskrit-Deklination und -Konjugation nach Ruppel 2017 (EN)",
+    "name_en": "Sanskrit declension and conjugation after Ruppel 2017" (EN),
     "desc_de": "Paradigmen nach: Antonia Ruppel, The Cambridge Introduction to Sanskrit. Cambridge: Cambridge University Press 2017. Bei Ruppel nicht gedruckte Formen sind nach ihren Regeln ergänzt oder (gekennzeichnet) übernommen aus: William Dwight Whitney, A Sanskrit Grammar. 2nd ed. Leipzig: Breitkopf und Härtel 1889.",
     "desc_en": "Paradigms after: Antonia Ruppel, The Cambridge Introduction to Sanskrit. Cambridge: Cambridge University Press 2017. Forms not printed by Ruppel are supplied according to her rules or (marked as such) taken from: William Dwight Whitney, A Sanskrit Grammar. 2nd ed. Leipzig: Breitkopf and Härtel 1889.",
     "author": "T. Kintaert"
