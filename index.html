@@ -17447,7 +17447,7 @@ const ChevsOut = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/Rea
 const UI_LANGUAGES = [['de', 'Deutsch'], ['en', 'English']];
 // Version und Online-Adressen (GitHub Pages). Der Download-Link im Infomodal wird aus APP_VERSION abgeleitet:
 // Datei „sanskrit-morphology-trainer-vX-Y-Z.html“ im Repository muss zur Version passen.
-const APP_VERSION = '3.34.1';
+const APP_VERSION = '3.34.2';
 const APP_ONLINE_URL = 'https://t-kintaert.github.io/sanskrit-morphology-trainer';
 const POOL_URL = APP_ONLINE_URL + '/collections';
 const CloudDownload = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.createElement("path", {
@@ -24949,7 +24949,7 @@ const ReviewModal = ({
   }), /*#__PURE__*/React.createElement("label", {
     htmlFor: "aid-same",
     className: "cursor-pointer flex-1 text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsSame', settings?.language)), aidInfoBtn('same')), aidInfoText('same', 'aidsSameSub'), /*#__PURE__*/React.createElement("div", {
+  }, t('aidsSame', settings?.language)), aidInfoBtn('same')), aidInfoText('same', 'aidsSameSub'), (selectedParadigms || []).some(sp => sp.type === 'declension') && /*#__PURE__*/React.createElement("div", {
     className: "py-2 pl-[26px]"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-2"
