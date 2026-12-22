@@ -952,12 +952,12 @@ video {
 } .mx-auto {
   margin-left: auto;
   margin-right: auto;
-} .my-1 {
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
 } .my-2 {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
+} .my-2\.5 {
+  margin-top: 0.625rem;
+  margin-bottom: 0.625rem;
 } .-mb-5 {
   margin-bottom: -1.25rem;
 } .-mt-0\.5 {
@@ -1311,6 +1311,8 @@ video {
   column-gap: 0.75rem;
 } .gap-y-1 {
   row-gap: 0.25rem;
+} .gap-y-1\.5 {
+  row-gap: 0.375rem;
 } .space-y-1 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));
@@ -6302,8 +6304,6 @@ video {
 } .dark\:hover\:bg-stone-850:hover:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(28 25 23 / var(--tw-bg-opacity, 1));
-} .dark\:hover\:bg-teal-900\/30:hover:is(.dark *) {
-  background-color: rgb(19 78 74 / 0.3);
 } .dark\:hover\:text-stone-200:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(231 229 228 / var(--tw-text-opacity, 1));
@@ -6498,8 +6498,8 @@ video {
     width: 8rem;
   }
 
-  .sm\:w-72 {
-    width: 18rem;
+  .sm\:w-80 {
+    width: 20rem;
   }
 
   .sm\:w-\[26rem\] {
@@ -6754,6 +6754,10 @@ video {
 
   .md\:mb-0 {
     margin-bottom: 0px;
+  }
+
+  .md\:block {
+    display: block;
   }
 
   .md\:flex {
@@ -17443,7 +17447,7 @@ const ChevsOut = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/Rea
 const UI_LANGUAGES = [['de', 'Deutsch'], ['en', 'English']];
 // Version und Online-Adressen (GitHub Pages). Der Download-Link im Infomodal wird aus APP_VERSION abgeleitet:
 // Datei „sanskrit-morphology-trainer-vX-Y-Z.html“ im Repository muss zur Version passen.
-const APP_VERSION = '3.33.0';
+const APP_VERSION = '3.34.1';
 const APP_ONLINE_URL = 'https://t-kintaert.github.io/sanskrit-morphology-trainer';
 const POOL_URL = APP_ONLINE_URL + '/collections';
 const CloudDownload = p => /*#__PURE__*/React.createElement(Icon, p, /*#__PURE__*/React.createElement("path", {
@@ -18892,6 +18896,7 @@ const TRANSLATIONS = {
     sandhiLabel: "ṇ & ṣ",
     sandhiTitle: "Prüfung von ṇ und ṣ (nati und RUKI) ein- und ausschalten",
     sandhiInfoTitle: "ṇ & ṣ – Sandhi-Prüfung",
+    editorAddLevel: "Weitere Ebene hinzufügen (bis zu 8)",
     sandhiInfoText: "Ist dieses Feld angehakt, schlägt die App vor, die Retroflexion von <i>n</i> (→ <i>ṇ</i>) bzw. <i>s</i> (→ <i>ṣ</i>) anzuwenden oder rückgängig zu machen. Einige Ausnahmen (z. B. <i>puṃsu</i>) sind eingebaut. Weitere lassen sich mit „Ignorieren“ ausblenden.",
     sandhiHintOne: "1 Sandhi-Hinweis",
     sandhiHintMany: "{n} Sandhi-Hinweise",
@@ -19013,11 +19018,13 @@ const TRANSLATIONS = {
     aidsSame: "Gleiche Formen",
     aidsSameSub: "Gleichlautende Formen eines Paradigmas erhalten dieselbe Farbe.",
     aidsEndings: "Endungen",
-    aidsEndingsSub: "Der gemeinsame Stamm (bei Verben die Wurzel) wird blass, die Grundendung kräftig dargestellt. Automatisch, mit „|“ im Editor genau festlegbar.",
+    aidsEndingsSub: "Jede Form wird in drei Stufen gezeigt. Blass erscheint der Teil des Stammes, den alle Formen des Paradigmas gemeinsam haben. Das ist nicht unbedingt der vollständige Nominalstamm (<i>agn-</i> bei <i>agni-</i>, <i>dev-</i> bei <i>deva-</i>). Bei Verben ist es die Wurzelsilbe, auch wenn sie gesteigert ist. In normaler Schrift folgt der Übergang zur Endung, bei Verben Augment, Reduplikation, Klassenzeichen, Infix und Tempuszeichen. Kräftig erscheint die Grundendung bzw. die Personalendung (<i>agn-ay-<b>e</b></i>, <i>da-dā-<b>mi</b></i>).<br>Die Einteilung wird automatisch ermittelt. Im Editor lässt sie sich mit „|“ genau festlegen (z. B. <i>śuc|ay|e</i>).",
     aidsNati: "<i>nati</i> (<i class=\"text-rose-600 dark:text-rose-400\">ṇ</i>)",
     aidsRuki: "RUKI (<i class=\"text-indigo-600 dark:text-indigo-400\">ṣ</i>)",
-    aidsRules: "Regeln für gleiche Endungen",
-    aidsRulesSub: "Umrandet die Formen einer Regel: ✓ gleich, ≠ abweichend (Ausnahme).",
+    aidsRules: "Gleiche Endungen in der Deklination",
+    aidsInfoBtn: "Erklärung ein- oder ausblenden",
+    aidsRulesSub: "Ein Klick auf 1 bis 5 umrandet in den Deklinationsparadigmen der Ansicht die Formen einer Regel: ✓ gleich, ≠ abweichend (Ausnahme).",
+    aidsRulesAll: "Alle fünf Regeln im Überblick",
     rulesBtn1: "Sg.",
     rulesBtn2: "Du.",
     rulesBtn3: "Du. & Pl.",
@@ -19026,7 +19033,7 @@ const TRANSLATIONS = {
     aidsSound: "Lautregeln",
     aidsGuna: "<i>guṇa</i> (<span class=\"ring-1 ring-inset ring-emerald-600 rounded-sm text-emerald-700 dark:text-emerald-300 px-0.5\">e</span>)",
     aidsVrddhi: "<i>vṛddhi</i> (<span class=\"ring-1 ring-inset ring-orange-500 rounded-sm text-orange-700 dark:text-orange-300 px-0.5\">ai</span>)",
-    aidsSoundSub: "<i>guṇa</i>/<i>vṛddhi</i> des letzten Stammvokals bzw. des Wurzelvokals. <i>ṇ</i>/<i>ṣ</i> in der Endung oder am Stammende. Automatisch und ohne Gewähr.",
+    aidsSoundSub: "<i>guṇa</i> und <i>vṛddhi</i> markieren die Hochstufen des letzten Stammvokals bzw. des Wurzelvokals.<br><i>nati</i> und RUKI markieren <i>ṇ</i> bzw. <i>ṣ</i>, die durch diese Regeln in der Endung oder am Stammende entstehen.<br>Die Markierungen werden automatisch und ohne Gewähr ermittelt.",
     rulesTitle: "Gleiche Endungen in der Deklination",
     rulesShort1: "Singular",
     rulesShort2: "Dual",
@@ -19043,7 +19050,7 @@ const TRANSLATIONS = {
     tenseMoodCorrect: "Richtig wäre:",
     rulesHint: "In den Lernhilfen umrandet ein Klick auf 1 bis 5 die Formen der jeweiligen Regel in allen Paradigmen der Ansicht: ✓ gleich, ≠ abweichend (Ausnahme).",
     aidsCover: "Formen abdecken",
-    aidsCoverSub: "Ein Klick auf eine Zelle deckt sie auf.",
+    aidsCoverSub: "Ein Klick auf eine Zelle deckt sie auf. „Endungen und Affixe“ verdeckt alles außer dem blassen Stamm bzw. der Wurzelsilbe. Bei „stufenweise aufdecken“ erscheint zuerst die Grundendung, dann der Rest (<i>śuc</i>▢▢<i>e</i>). Was verdeckt wird, lässt sich im Editor mit „|“ selbst festlegen (z. B. <i>śuc|ay|e</i>).",
     aidsCoverWhole: "ganze Formen",
     aidsCoverEnd: "Endungen und Affixe",
     aidsCoverStaged: "stufenweise aufdecken",
@@ -19241,7 +19248,8 @@ const TRANSLATIONS = {
     editorFinalGlobalUndo: "Undo",
     sandhiLabel: "ṇ & ṣ",
     sandhiTitle: "Switch the ṇ and ṣ check (nati and RUKI) on or off",
-    sandhiInfoTitle: "ṇ & ṣ – sandhi check",
+    sandhiInfoTitle: "ṇ & ṣ – Sandhi check",
+    editorAddLevel: "Add another level (up to 8)",
     sandhiInfoText: "When this box is checked, the app suggests applying or undoing the retroflexion of <i>n</i> (→ <i>ṇ</i>) or <i>s</i> (→ <i>ṣ</i>). Some exceptions (like <i>puṃsu</i>) are built in. Others can be dismissed with “Ignore”.",
     sandhiHintOne: "1 sandhi hint",
     sandhiHintMany: "{n} sandhi hints",
@@ -19377,11 +19385,13 @@ const TRANSLATIONS = {
     aidsSame: "Identical forms",
     aidsSameSub: "Identical forms within a paradigm get the same colour.",
     aidsEndings: "Endings",
-    aidsEndingsSub: "The shared stem (for verbs, the root) is shown faded, the basic ending in bold. Automatic, can be set exactly with “|” in the editor.",
+    aidsEndingsSub: "Each form is shown in three grades. The part of the stem that all forms of the paradigm share appears faded. This is not necessarily the full nominal stem (<i>agn-</i> for <i>agni-</i>, <i>dev-</i> for <i>deva-</i>). For verbs it is the root syllable, even when strengthened. In normal type follows the transition to the ending, for verbs augment, reduplication, class sign, infix and tense sign. The basic ending or personal ending appears in bold (<i>agn-ay-<b>e</b></i>, <i>da-dā-<b>mi</b></i>).<br>The division is determined automatically. In the editor you can set it exactly with “|” (e.g. <i>śuc|ay|e</i>).",
     aidsNati: "<i>nati</i> (<i class=\"text-rose-600 dark:text-rose-400\">ṇ</i>)",
     aidsRuki: "RUKI (<i class=\"text-indigo-600 dark:text-indigo-400\">ṣ</i>)",
-    aidsRules: "Rules for identical endings",
-    aidsRulesSub: "Outlines the forms of a rule: ✓ identical, ≠ different (exception).",
+    aidsRules: "Identical endings in declension",
+    aidsInfoBtn: "Show or hide explanation",
+    aidsRulesSub: "Clicking 1 to 5 outlines the forms of a rule in the declension paradigms of the View: ✓ identical, ≠ different (exception).",
+    aidsRulesAll: "All five rules at a glance",
     rulesBtn1: "Sg.",
     rulesBtn2: "Du.",
     rulesBtn3: "Du. & Pl.",
@@ -19390,7 +19400,7 @@ const TRANSLATIONS = {
     aidsSound: "Sound rules",
     aidsGuna: "<i>guṇa</i> (<span class=\"ring-1 ring-inset ring-emerald-600 rounded-sm text-emerald-700 dark:text-emerald-300 px-0.5\">e</span>)",
     aidsVrddhi: "<i>vṛddhi</i> (<span class=\"ring-1 ring-inset ring-orange-500 rounded-sm text-orange-700 dark:text-orange-300 px-0.5\">ai</span>)",
-    aidsSoundSub: "<i>guṇa</i>/<i>vṛddhi</i> of the last stem vowel or the root vowel. <i>ṇ</i>/<i>ṣ</i> in the ending or at the end of the stem. Determined automatically and without guarantee.",
+    aidsSoundSub: "<i>guṇa</i> and <i>vṛddhi</i> mark the strengthened grades of the last stem vowel or of the root vowel.<br><i>nati</i> and RUKI mark <i>ṇ</i> and <i>ṣ</i> that result from these rules in the ending or at the end of the stem.<br>The marks are determined automatically and without guarantee.",
     rulesTitle: "Identical endings in declension",
     rulesShort1: "Singular",
     rulesShort2: "Dual",
@@ -19407,7 +19417,7 @@ const TRANSLATIONS = {
     tenseMoodCorrect: "Correct:",
     rulesHint: "In the study aids, clicking 1 to 5 outlines the forms of that rule in all paradigms of the View: ✓ identical, ≠ different (exception).",
     aidsCover: "Cover forms",
-    aidsCoverSub: "Click a cell to reveal it.",
+    aidsCoverSub: "Click a cell to reveal it. “Endings and affixes” hides everything except the faded stem or root syllable. With “reveal step by step”, the basic ending appears first, then the rest (<i>śuc</i>▢▢<i>e</i>). You can set what is hidden with “|” in the editor (e.g. <i>śuc|ay|e</i>).",
     aidsCoverWhole: "whole forms",
     aidsCoverEnd: "endings and affixes",
     aidsCoverStaged: "reveal step by step",
@@ -22502,6 +22512,8 @@ function ParadigmEditor({
   }, t('editorPathTitle', settings?.language), /*#__PURE__*/React.createElement("button", {
     onClick: addCategory,
     disabled: data.categories.length >= 8,
+    title: t('editorAddLevel', settings?.language),
+    "aria-label": t('editorAddLevel', settings?.language),
     className: "text-teal-600 hover:text-teal-400 disabled:opacity-0"
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 14
@@ -24513,6 +24525,22 @@ const ReviewModal = ({
     return n;
   });
   const [aidsOpen, setAidsOpen] = React.useState(false);
+  const [aidsInfo, setAidsInfo] = React.useState(null); // aufgeklappte Erklärung im Lernhilfen-Fenster
+  // ⓘ-Knopf: klappt die Erklärung einer Lernhilfe auf oder zu (immer nur eine offen)
+  const aidInfoBtn = k => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => setAidsInfo(v => v === k ? null : k),
+    "aria-expanded": aidsInfo === k,
+    title: t('aidsInfoBtn', settings?.language),
+    "aria-label": t('aidsInfoBtn', settings?.language),
+    className: `w-5 h-5 mt-0.5 shrink-0 rounded-full border text-[11px] font-bold italic leading-none font-serif transition-colors ${aidsInfo === k ? 'bg-teal-600 border-teal-600 text-white' : 'border-stone-300 dark:border-stone-600 text-stone-400 hover:border-teal-500 hover:text-teal-600'}`
+  }, "i");
+  const aidInfoText = (k, key, inner) => aidsInfo === k ? /*#__PURE__*/React.createElement("div", {
+    className: `${inner ? 'mt-1.5 ' : 'ml-[26px] '}mb-2 px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-800 text-xs text-stone-600 dark:text-stone-300 leading-snug`,
+    dangerouslySetInnerHTML: {
+      __html: t(key, settings?.language)
+    }
+  }) : null;
   const [aidsAlignLeft, setAidsAlignLeft] = React.useState(false);
   // Auswahlfenster nach dem Öffnen nachmessen und ins Fenster der Ansicht schieben (z. B. bei breiterem DE-Knopf)
   const aidsPanelRef = React.useRef(null);
@@ -24522,6 +24550,7 @@ const ReviewModal = ({
     if (!aidsOpen) {
       setAidsShift(0);
       setAidsMaxH(null);
+      setAidsInfo(null);
       return;
     }
     const el = aidsPanelRef.current;
@@ -24887,7 +24916,14 @@ const ReviewModal = ({
     "aria-hidden": aidCount > 0 ? undefined : 'true'
   }, aidCount || 0)), aidsOpen && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-30",
-    onClick: () => setAidsOpen(false)
+    onClick: () => setAidsOpen(false),
+    onMouseMove: aids.cross ? e => {
+      const el = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest && x.closest('td[data-xc]'));
+      if (el) xhOver({
+        target: el
+      });else xhClear();
+    } : undefined,
+    onMouseLeave: aids.cross ? xhClear : undefined
   }), /*#__PURE__*/React.createElement("div", {
     id: "review-aids-panel",
     ref: aidsPanelRef,
@@ -24901,9 +24937,9 @@ const ReviewModal = ({
         overscrollBehavior: 'contain'
       } : {})
     },
-    className: `fixed left-4 right-4 top-20 sm:absolute ${aidsAlignLeft ? 'sm:left-0 sm:right-auto' : 'sm:left-auto sm:right-0'} sm:top-full mt-2 z-40 sm:w-72 p-3 rounded-2xl bg-white dark:bg-stone-850 border border-stone-200 dark:border-stone-700 shadow-xl normal-case text-left`
+    className: `fixed left-4 right-4 top-20 sm:absolute ${aidsAlignLeft ? 'sm:left-0 sm:right-auto' : 'sm:left-auto sm:right-0'} sm:top-full mt-2 z-40 sm:w-80 px-4 py-3 rounded-2xl bg-white dark:bg-stone-850 border border-stone-200 dark:border-stone-700 shadow-xl normal-case text-left`
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-start gap-2.5 py-1.5"
+    className: "flex items-start gap-2.5 py-2"
   }, /*#__PURE__*/React.createElement("input", {
     id: "aid-same",
     type: "checkbox",
@@ -24912,25 +24948,15 @@ const ReviewModal = ({
     className: "w-4 h-4 mt-0.5 accent-teal-600 shrink-0 cursor-pointer"
   }), /*#__PURE__*/React.createElement("label", {
     htmlFor: "aid-same",
-    className: "flex flex-col cursor-pointer flex-1"
+    className: "cursor-pointer flex-1 text-sm font-bold text-stone-700 dark:text-stone-200"
+  }, t('aidsSame', settings?.language)), aidInfoBtn('same')), aidInfoText('same', 'aidsSameSub'), /*#__PURE__*/React.createElement("div", {
+    className: "py-2 pl-[26px]"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start gap-2"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsSame', settings?.language)), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] text-stone-400 leading-snug"
-  }, t('aidsSameSub', settings?.language))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      setAidsOpen(false);
-      setShowRules(true);
-    },
-    title: t('rulesTitle', settings?.language),
-    "aria-label": t('rulesTitle', settings?.language),
-    className: "w-6 h-6 shrink-0 rounded-full border border-teal-600 text-teal-600 dark:text-teal-400 text-xs font-bold hover:bg-teal-50 dark:hover:bg-teal-900/30"
-  }, "?")), /*#__PURE__*/React.createElement("div", {
-    className: "py-1.5 pl-[26px]"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "block text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsRules', settings?.language)), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-5 gap-1 my-1"
+    className: "flex-1 text-sm font-bold text-stone-700 dark:text-stone-200"
+  }, t('aidsRules', settings?.language)), aidInfoBtn('rules')), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-5 gap-1.5 mt-2 mb-1.5"
   }, [1, 2, 3, 4, 5].map(n => /*#__PURE__*/React.createElement("button", {
     key: n,
     onClick: () => setAid('rule', aids.rule === n ? 0 : n),
@@ -24941,28 +24967,29 @@ const ReviewModal = ({
     className: "text-sm font-bold leading-tight"
   }, n), /*#__PURE__*/React.createElement("span", {
     className: `text-[8px] leading-tight whitespace-nowrap ${aids.rule === n ? 'text-white/85' : 'text-stone-400'}`
-  }, t('rulesBtn' + n, settings?.language))))), /*#__PURE__*/React.createElement("span", {
-    className: "block text-[10px] text-stone-400 leading-snug",
-    dangerouslySetInnerHTML: {
-      __html: t('aidsRulesSub', settings?.language)
-    }
-  })), /*#__PURE__*/React.createElement("label", {
-    className: "flex items-start gap-2.5 py-1.5 cursor-pointer"
+  }, t('rulesBtn' + n, settings?.language))))), /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setAidsOpen(false);
+      setShowRules(true);
+    },
+    className: "text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline"
+  }, t('aidsRulesAll', settings?.language), " \u2192"), aidInfoText('rules', 'aidsRulesSub', true)), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "flex-1 flex items-start gap-2.5 py-2 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: !!aids.endings,
     onChange: e => setAid('endings', e.target.checked),
     className: "w-4 h-4 mt-0.5 accent-teal-600 shrink-0"
   }), /*#__PURE__*/React.createElement("span", {
-    className: "flex flex-col"
-  }, /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsEndings', settings?.language)), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] text-stone-400 leading-snug"
-  }, t('aidsEndingsSub', settings?.language)))), /*#__PURE__*/React.createElement("div", {
-    className: "py-1.5"
+  }, t('aidsEndings', settings?.language))), aidInfoBtn('endings')), aidInfoText('endings', 'aidsEndingsSub'), /*#__PURE__*/React.createElement("div", {
+    className: "py-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start gap-2"
   }, /*#__PURE__*/React.createElement("label", {
-    className: "flex items-center gap-2.5 cursor-pointer"
+    className: "flex-1 flex items-center gap-2.5 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: ['guna', 'vrddhi', 'nati', 'ruki'].every(k => aids[k]),
@@ -24976,8 +25003,8 @@ const ReviewModal = ({
     className: "w-4 h-4 accent-teal-600 shrink-0"
   }), /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsSound', settings?.language))), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-2 gap-x-3 gap-y-1 my-1 pl-[26px]"
+  }, t('aidsSound', settings?.language))), aidInfoBtn('sound')), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 mb-1 pl-[26px]"
   }, [['guna', 'aidsGuna'], ['vrddhi', 'aidsVrddhi'], ['nati', 'aidsNati'], ['ruki', 'aidsRuki']].map(([k, lk]) => /*#__PURE__*/React.createElement("label", {
     key: k,
     className: "flex items-center gap-2.5 cursor-pointer"
@@ -24991,28 +25018,25 @@ const ReviewModal = ({
     dangerouslySetInnerHTML: {
       __html: t(lk, settings?.language)
     }
-  })))), /*#__PURE__*/React.createElement("span", {
-    className: "block pl-[26px] text-[10px] text-stone-400 leading-snug",
-    dangerouslySetInnerHTML: {
-      __html: t('aidsSoundSub', settings?.language)
-    }
-  })), /*#__PURE__*/React.createElement("label", {
-    className: "hidden md:flex items-start gap-2.5 py-1.5 cursor-pointer"
+  })))), aidInfoText('sound', 'aidsSoundSub')), /*#__PURE__*/React.createElement("div", {
+    className: "hidden md:block"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "flex-1 flex items-start gap-2.5 py-2 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: !!aids.cross,
     onChange: e => setAid('cross', e.target.checked),
     className: "w-4 h-4 mt-0.5 accent-teal-600 shrink-0"
   }), /*#__PURE__*/React.createElement("span", {
-    className: "flex flex-col"
-  }, /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsCross', settings?.language)), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] text-stone-400 leading-snug"
-  }, t('aidsCrossSub', settings?.language)))), /*#__PURE__*/React.createElement("div", {
-    className: "border-t border-stone-200 dark:border-stone-700 my-2"
-  }), /*#__PURE__*/React.createElement("label", {
-    className: "flex items-start gap-2.5 py-1.5 cursor-pointer"
+  }, t('aidsCross', settings?.language))), aidInfoBtn('cross')), aidInfoText('cross', 'aidsCrossSub')), /*#__PURE__*/React.createElement("div", {
+    className: "border-t border-stone-200 dark:border-stone-700 my-2.5"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "flex-1 flex items-start gap-2.5 py-2 cursor-pointer"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: cover,
@@ -25022,12 +25046,8 @@ const ReviewModal = ({
     },
     className: "w-4 h-4 mt-0.5 accent-teal-600 shrink-0"
   }), /*#__PURE__*/React.createElement("span", {
-    className: "flex flex-col"
-  }, /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-stone-700 dark:text-stone-200"
-  }, t('aidsCover', settings?.language)), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] text-stone-400 leading-snug"
-  }, t('aidsCoverSub', settings?.language)))), cover && /*#__PURE__*/React.createElement("div", {
+  }, t('aidsCover', settings?.language))), aidInfoBtn('cover')), aidInfoText('cover', 'aidsCoverSub'), cover && /*#__PURE__*/React.createElement("div", {
     className: "pl-[26px] pb-1 space-y-1"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex gap-3 text-xs text-stone-600 dark:text-stone-300"
@@ -25053,14 +25073,7 @@ const ReviewModal = ({
       setRevealed({});
     },
     className: "w-3.5 h-3.5 mt-px accent-teal-600 shrink-0"
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "flex flex-col"
-  }, /*#__PURE__*/React.createElement("span", null, t('aidsCoverStaged', settings?.language)), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] text-stone-400 leading-snug",
-    dangerouslySetInnerHTML: {
-      __html: t('aidsCoverStagedSub', settings?.language)
-    }
-  })))), cover && Object.keys(revealed).length > 0 && /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", null, t('aidsCoverStaged', settings?.language)))), cover && Object.keys(revealed).length > 0 && /*#__PURE__*/React.createElement("button", {
     onClick: () => setRevealed({}),
     className: "ml-6 text-xs font-bold text-teal-600 hover:underline"
   }, t('aidsCoverReset', settings?.language)), Object.values(textHighlights).some(a => a && a.length) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
